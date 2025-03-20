@@ -1,14 +1,20 @@
-openapi: "3.0.3"
+openapi: "3.1.0"
 info:
-  title: "Application API"
-  description: "Application API"
+  title: "PocketSync API"
+  description: "PocketSync API"
   version: "1.0.0"
 servers:
   - url: "http://0.0.0.0:8080"
 paths:
-  /:
+  /api/v1/shopping:
+    post:
+      description: ""
+      responses:
+        "200":
+          description: "OK"
+  /protected/route/basic:
     get:
-      description: "Hello World!"
+      description: ""
       responses:
         "200":
           description: "OK"
@@ -18,6 +24,20 @@ paths:
                 type: "string"
               examples:
                 Example#1:
-                  value: "Hello World!"
+                  value: ""
+  /protected/route/form:
+    get:
+      description: ""
+      responses:
+        "200":
+          description: "OK"
+          content:
+            text/plain:
+              schema:
+                type: "string"
+              examples:
+                Example#1:
+                  value: ""
+
 components:
   schemas: {}
