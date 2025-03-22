@@ -1,11 +1,14 @@
 package com.rayleaf.pocketsync.core.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ShoppingItem(
-    val id: Long,
-    var name: String,
-    var tag: String,
-    var suggestedUnit: String?,
-    var amount: Float?,
-    var unit: String?,
-    var checked: Boolean,
+    val id: CrdtField<Long>,
+    var name: CrdtField<String>,
+    var tag: CrdtField<String>,
+    var suggestedUnit: CrdtField<String?>,
+    var amount: CrdtField<Float?>,
+    var unit: CrdtField<String?>,
+    var checked: CrdtField<Boolean>,
 )

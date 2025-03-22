@@ -1,5 +1,8 @@
 package com.rayleaf.pocketsync.core.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class NewShoppingItem(
     val name: String,
     val tag: String,

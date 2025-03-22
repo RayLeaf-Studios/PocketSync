@@ -2,7 +2,8 @@ package com.rayleaf.pocketsync.core
 
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
-import com.rayleaf.pocketsync.data.shoppingrepository.ShoppingRepository
+import com.rayleaf.pocketsync.ports.`in`.SyncService
+import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 
 class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : SyncService {
 

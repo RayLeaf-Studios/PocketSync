@@ -1,8 +1,9 @@
-package com.rayleaf.pocketsync.data.shoppingrepository
+package com.rayleaf.pocketsync.adapters.shoppingrepository
 
+import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingItemEntity
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
-import com.rayleaf.pocketsync.data.shoppingrepository.model.ShoppingItemEntity
+import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import org.jetbrains.exposed.sql.transactions.transaction
 
 class ShoppingRepositoryImpl : ShoppingRepository {

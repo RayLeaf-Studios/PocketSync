@@ -1,9 +1,9 @@
 package com.rayleaf.pocketsync.config
 
-import com.rayleaf.pocketsync.core.SyncService
+import com.rayleaf.pocketsync.adapters.shoppingrepository.ShoppingRepositoryImpl
 import com.rayleaf.pocketsync.core.SyncServiceImpl
-import com.rayleaf.pocketsync.data.shoppingrepository.ShoppingRepository
-import com.rayleaf.pocketsync.data.shoppingrepository.ShoppingRepositoryImpl
+import com.rayleaf.pocketsync.ports.`in`.SyncService
+import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.server.application.*
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
@@ -15,8 +15,8 @@ fun Application.configureFrameworks() {
     install(Koin) {
         slf4jLogger()
         modules(module {
-            singleOf(::ShoppingRepositoryImpl) { bind<ShoppingRepository>() }
             singleOf(::SyncServiceImpl) { bind<SyncService>() }
+            singleOf(::ShoppingRepositoryImpl) { bind<ShoppingRepository>() }
         })
     }
 }

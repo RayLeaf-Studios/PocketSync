@@ -1,4 +1,4 @@
-package com.rayleaf.pocketsync.api.v1
+package com.rayleaf.pocketsync.adapters.api.v1
 
 import io.ktor.server.routing.*
 import io.ktor.server.websocket.*

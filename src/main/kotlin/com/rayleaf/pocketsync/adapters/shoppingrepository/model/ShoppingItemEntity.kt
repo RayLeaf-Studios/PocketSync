@@ -1,5 +1,6 @@
-package com.rayleaf.pocketsync.data.shoppingrepository.model
+package com.rayleaf.pocketsync.adapters.shoppingrepository.model
 
+import com.rayleaf.pocketsync.core.model.CrdtField
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import org.jetbrains.exposed.dao.LongEntity
 import org.jetbrains.exposed.dao.LongEntityClass
@@ -42,5 +43,14 @@ class ShoppingItemEntity(id: EntityID<Long>) : LongEntity(id) {
     var unit by ShoppingItems.unit
     var checked by ShoppingItems.checked
 
-    fun toShoppingItem(): ShoppingItem = ShoppingItem(id.value, name, tag, suggestedUnit, amount, unit, checked)
+    fun toShoppingItem(): ShoppingItem =
+        ShoppingItem(
+            CrdtField(id.value),
+            CrdtField(name),
+            CrdtField(tag),
+            CrdtField(suggestedUnit),
+            CrdtField(amount),
+            CrdtField(unit),
+            CrdtField(checked)
+        )
 }
