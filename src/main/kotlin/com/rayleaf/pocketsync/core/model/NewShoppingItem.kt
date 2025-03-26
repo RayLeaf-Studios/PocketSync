@@ -9,4 +9,5 @@ data class NewShoppingItem(
     val suggestedUnit: String?,
     val amount: Float?,
     val unit: String?,
+    val checked: Boolean = false,
 )

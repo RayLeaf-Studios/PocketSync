@@ -10,13 +10,18 @@ import kotlinx.serialization.Serializable
  * @property logicalCounter The logical counter, default is 0.
  */
 @Serializable
-data class HybridLogicalClock(val physicalTime: Long, val logicalCounter: Int = 0) : Comparable<HybridLogicalClock> {
+data class HybridLogicalClock(
+    val physicalTime: Long,
+    val logicalCounter: Int = 0
+) : Comparable<HybridLogicalClock> {
     override fun compareTo(other: HybridLogicalClock): Int {
         val physicalComparison = this.physicalTime.compareTo(other.physicalTime)
+        val logicalComparison = this.logicalCounter.compareTo(other.logicalCounter)
 
         return when {
             physicalComparison != 0 -> physicalComparison
-            else -> this.logicalCounter.compareTo(other.logicalCounter)
+            logicalComparison != 0 -> logicalComparison
+            else -> listOf<Int>(-1, 1).random()
         }
     }
 

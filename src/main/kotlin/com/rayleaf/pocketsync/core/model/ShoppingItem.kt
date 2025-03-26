@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ShoppingItem(
-    val id: CrdtField<Long>,
+    val id: String,
     var name: CrdtField<String>,
     var tag: CrdtField<String>,
     var suggestedUnit: CrdtField<String?>,
