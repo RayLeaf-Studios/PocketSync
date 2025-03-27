@@ -11,4 +11,5 @@ data class ShoppingItem(
     var amount: CrdtField<Float?>,
     var unit: CrdtField<String?>,
     var checked: CrdtField<Boolean>,
+    val listId: String,
 )

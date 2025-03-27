@@ -10,4 +10,5 @@ data class NewShoppingItem(
     val amount: Float?,
     val unit: String?,
     val checked: Boolean = false,
+    val listId: String,
 )

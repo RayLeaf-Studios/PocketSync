@@ -9,7 +9,7 @@ import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
 
 
-fun Route.shoppingList() {
+internal fun Route.shoppingList() {
     val syncService by application.inject<SyncService>()
 
     route("/shopping") {
@@ -20,6 +20,11 @@ fun Route.shoppingList() {
         post {
             val body = call.receive<NewShoppingItem>()
             call.respond(HttpStatusCode.Created, syncService.addShoppingItem(body))
+        }
+
+        get("/{id}") {
+            val id = call.parameters["id"] ?: return@get call.respond(HttpStatusCode.BadRequest)
+            call.respond(HttpStatusCode.OK, syncService.getShoppingItemById(id))
         }
 
         patch("/{id}") {

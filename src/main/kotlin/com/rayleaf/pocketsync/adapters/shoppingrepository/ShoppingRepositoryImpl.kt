@@ -42,4 +42,6 @@ class ShoppingRepositoryImpl : ShoppingRepository {
     override fun getItems(): List<ShoppingItem> {
         return listOf()
     }
+
+    override fun getItemById(id: String): ShoppingItem? = null
 }

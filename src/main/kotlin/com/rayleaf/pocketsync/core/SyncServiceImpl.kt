@@ -14,4 +14,11 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
     override fun getShoppingItems(): List<ShoppingItem> {
         return shoppingRepository.getItems()
     }
+
+    override fun getShoppingItemById(id: String): ShoppingItem {
+        val shoppingItem = shoppingRepository.getItemById(id)
+        if (shoppingItem == null) throw Exception("Item not found with id: $id")
+
+        return shoppingItem
+    }
 }

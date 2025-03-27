@@ -12,6 +12,7 @@ data class NewShoppingItemEntity(
     val amount: CrdtField<Float?>,
     val unit: CrdtField<String?>,
     val checked: CrdtField<Boolean> = CrdtField(false),
+    val listId: String,
 )
 
 fun NewShoppingItem.toEntity(): NewShoppingItemEntity {
@@ -22,5 +23,6 @@ fun NewShoppingItem.toEntity(): NewShoppingItemEntity {
         amount = CrdtField(amount),
         unit = CrdtField(unit),
         checked = CrdtField(checked),
+        listId = listId,
     )
 }

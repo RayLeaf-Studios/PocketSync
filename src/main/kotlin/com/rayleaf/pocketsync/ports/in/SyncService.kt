@@ -23,4 +23,6 @@ interface SyncService {
      * @return A list of all shopping items.
      */
     fun getShoppingItems(): List<ShoppingItem>
+
+    fun getShoppingItemById(id: String): ShoppingItem
 }

@@ -1,10 +1,18 @@
 package com.rayleaf.pocketsync.adapters.api.v1
 
+import io.ktor.server.plugins.requestvalidation.*
 import io.ktor.server.routing.*
 
-fun Route.v1() {
+fun Route.routing() {
+    install(RequestValidation) {
+        validate<String> { bodyText ->
+            if (!bodyText.startsWith("Hello"))
+                ValidationResult.Invalid("Body text should start with 'Hello'")
+            else ValidationResult.Valid
+        }
+    }
+
     route("/v1") {
-        route("test") {  }
         shoppingList()
         sockets()
     }

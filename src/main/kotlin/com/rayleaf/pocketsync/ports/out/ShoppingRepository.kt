@@ -23,4 +23,6 @@ interface ShoppingRepository {
      * @return A list of all shopping items.
      */
     fun getItems(): List<ShoppingItem>
+
+    fun getItemById(id: String): ShoppingItem?
 }
