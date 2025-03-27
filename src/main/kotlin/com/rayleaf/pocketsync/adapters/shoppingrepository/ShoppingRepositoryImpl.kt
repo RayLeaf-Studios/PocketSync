@@ -2,7 +2,9 @@ package com.rayleaf.pocketsync.adapters.shoppingrepository
 
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.*
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
+import com.rayleaf.pocketsync.core.model.NewShoppingList
 import com.rayleaf.pocketsync.core.model.ShoppingItem
+import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.client.*
 import io.ktor.client.call.*
@@ -14,7 +16,10 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 
+
 class ShoppingRepositoryImpl : ShoppingRepository {
+    private val baseUrl = System.getenv("DB_URL")
+
     private val client = HttpClient(Java) {
         install(ContentNegotiation) {
             json(Json {
@@ -25,12 +30,12 @@ class ShoppingRepositoryImpl : ShoppingRepository {
 
     override fun createItem(newItem: NewShoppingItem): ShoppingItem =
         runBlocking<ShoppingItem> {
-            val createResponse = client.post("http://localhost:5984/pocket-sync") {
+            val createResponse = client.post(baseUrl) {
                 contentType(ContentType.Application.Json)
                 setBody<NewShoppingItemEntity>(newItem.toEntity())
-            }.body<NewShoppingItemResponse>()
+            }.body<CreationResponse>()
 
-            val docResponse = client.get("http://localhost:5984/pocket-sync/${createResponse.id}") {
+            val docResponse = client.get("$baseUrl/${createResponse.id}") {
                 contentType(ContentType.Application.Json)
             }
 
@@ -44,4 +49,17 @@ class ShoppingRepositoryImpl : ShoppingRepository {
     }
 
     override fun getItemById(id: String): ShoppingItem? = null
+
+    override fun createList(newList: NewShoppingList): ShoppingList =
+        runBlocking<ShoppingList> {
+            val createResponse = client.post(baseUrl) {
+                contentType(ContentType.Application.Json)
+                setBody<NewShoppingListEntity>(newList.toEntity())
+            }.body<CreationResponse>()
+
+            return@runBlocking ShoppingList(
+                id = createResponse.id,
+                name = newList.name
+            )
+        }
 }

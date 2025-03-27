@@ -1,7 +1,9 @@
 package com.rayleaf.pocketsync.ports.`in`
 
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
+import com.rayleaf.pocketsync.core.model.NewShoppingList
 import com.rayleaf.pocketsync.core.model.ShoppingItem
+import com.rayleaf.pocketsync.core.model.ShoppingList
 
 /**
  * Interface representing the SyncService.
@@ -24,5 +26,19 @@ interface SyncService {
      */
     fun getShoppingItems(): List<ShoppingItem>
 
+    /**
+     * Retrieves a shopping item by its ID.
+     *
+     * @param id The ID of the shopping item to retrieve.
+     * @return The shopping item with the specified ID.
+     */
     fun getShoppingItemById(id: String): ShoppingItem
+
+    /**
+     * Creates a new shopping list.
+     *
+     * @param newList The name of the new shopping list.
+     * @return The created shopping list.
+     */
+    fun createShoppingList(newList: NewShoppingList): ShoppingList
 }
