@@ -1,10 +1,6 @@
 package com.rayleaf.pocketsync.adapters.api.v1
 
-import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingListDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingListDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.toCore
-import com.rayleaf.pocketsync.adapters.api.v1.model.toDto
-import com.rayleaf.pocketsync.core.model.NewShoppingItem
+import com.rayleaf.pocketsync.adapters.api.v1.model.*
 import com.rayleaf.pocketsync.ports.`in`.SyncService
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -21,18 +17,19 @@ internal fun Route.shoppingList() {
         }
 
         get("/{id}") {
-            val id = call.parameters["id"] ?: return@get call.respond(HttpStatusCode.BadRequest)
-            call.respond(HttpStatusCode.OK, syncService.getShoppingItemById(id))
+            val listId = call.parameters["id"] ?: return@get call.respond(HttpStatusCode.BadRequest)
+            call.respond(HttpStatusCode.OK, syncService.getShoppingItems(listId))
         }
 
         post("/{id}/items") {
-            val body = call.receive<NewShoppingItem>()
-            call.respond(HttpStatusCode.Created, syncService.addShoppingItem(body))
+            val body = call.receive<NewShoppingItemDto>()
+            val listId = call.parameters["id"] ?: return@post call.respond(HttpStatusCode.BadRequest)
+            call.respond(HttpStatusCode.Created, syncService.addShoppingItemToList(listId, body.toCore(listId)))
         }
 
         post {
             val body = call.receive<NewShoppingListDto>()
-            val newList = syncService.createShoppingList(body.toCore())
+            val newList = syncService.createShoppingList(body.name)
             call.respond<ShoppingListDto>(HttpStatusCode.Created, newList.toDto())
         }
 

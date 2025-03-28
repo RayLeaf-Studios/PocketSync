@@ -11,10 +11,9 @@ data class NewShoppingItemDto(
     val amount: Float?,
     val unit: String?,
     val checked: Boolean = false,
-    val listId: String,
 )
 
-internal fun NewShoppingItemDto.toCore(): NewShoppingItem =
+internal fun NewShoppingItemDto.toCore(listId: String): NewShoppingItem =
     NewShoppingItem(
         name = name,
         tag = tag,

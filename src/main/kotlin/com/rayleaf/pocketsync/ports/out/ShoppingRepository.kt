@@ -1,7 +1,6 @@
 package com.rayleaf.pocketsync.ports.out
 
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
-import com.rayleaf.pocketsync.core.model.NewShoppingList
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 
@@ -12,33 +11,27 @@ import com.rayleaf.pocketsync.core.model.ShoppingList
 interface ShoppingRepository {
 
     /**
-     * Creates a new shopping item.
+     * Adds a new shopping item to a list.
      *
-     * @param newShoppingItem The new shopping item to be created.
-     * @return The created shopping item.
+     * @param listId The ID of the shopping list to add the item to.
+     * @param newShoppingItem The new shopping item to be added.
+     * @return The added shopping item.
      */
-    fun createItem(newShoppingItem: NewShoppingItem): ShoppingItem
+    fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem
 
     /**
-     * Retrieves all shopping items.
+     * Retrieves all shopping items for a given list ID.
      *
-     * @return A list of all shopping items.
+     * @param listId The ID of the shopping list to retrieve items from.
+     * @return A list of shopping items for the specified list ID.
      */
-    fun getItems(): List<ShoppingItem>
-
-    /**
-     * Retrieves a shopping item by its ID.
-     *
-     * @param id The ID of the shopping item to retrieve.
-     * @return The shopping item with the specified ID, or null if not found.
-     */
-    fun getItemById(id: String): ShoppingItem?
+    fun getItems(listId: String): List<ShoppingItem>
 
     /**
      * Creates a new shopping list.
      *
-     * @param newList The new shopping list to be created.
+     * @param listName The name of the new shopping list.
      * @return The created shopping list.
      */
-    fun createList(newList: NewShoppingList): ShoppingList
+    fun createList(listName: String): ShoppingList
 }
