@@ -18,27 +18,34 @@ internal fun Route.shoppingList() {
 
         get("/{id}") {
             val listId = call.parameters["id"] ?: return@get call.respond(HttpStatusCode.BadRequest)
-            call.respond(HttpStatusCode.OK, syncService.getShoppingItems(listId))
-        }
 
-        post("/{id}/items") {
-            val body = call.receive<NewShoppingItemDto>()
-            val listId = call.parameters["id"] ?: return@post call.respond(HttpStatusCode.BadRequest)
-            call.respond(HttpStatusCode.Created, syncService.addShoppingItemToList(listId, body.toCore(listId)))
+            call.respond(HttpStatusCode.OK, syncService.getShoppingItems(listId))
         }
 
         post {
             val body = call.receive<NewShoppingListDto>()
             val newList = syncService.createShoppingList(body.name)
-            call.respond<ShoppingListDto>(HttpStatusCode.Created, newList.toDto())
-        }
 
-        patch("/{id}") {
-            call.respond(HttpStatusCode.NotImplemented)
+            call.respond<ShoppingListDto>(HttpStatusCode.Created, newList.toDto())
         }
 
         delete("/{id}") {
             call.respond(HttpStatusCode.NotImplemented)
+        }
+
+        route("/{id}/items") {
+            post {
+                val listId = call.parameters["id"] ?: return@post call.respond(HttpStatusCode.BadRequest)
+                val body = call.receive<NewShoppingItemDto>()
+
+                call.respond(HttpStatusCode.Created, syncService.addShoppingItemToList(listId, body.toCore(listId)))
+            }
+
+            patch("/{itemId}") {
+                val body = call.receive<ShoppingItemDto>()
+
+                call.respond(HttpStatusCode.Created, syncService.updateItem(body.toCore()))
+            }
         }
     }
 }
