@@ -1,6 +1,7 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository
 
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.*
+import com.rayleaf.pocketsync.core.model.CrdtField
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
@@ -15,7 +16,10 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 
-
+/**
+ * A simple implementation of [ShoppingRepository] using couch db
+ * and its rest api for data persistence.
+ */
 class ShoppingRepositoryImpl : ShoppingRepository {
     private val baseUrl = System.getenv("DB_URL")
 
@@ -63,6 +67,11 @@ class ShoppingRepositoryImpl : ShoppingRepository {
             return@runBlocking shoppingItems.map { it.toCore() }
         }
 
+    override fun saveItem(shoppingItem: ShoppingItem): ShoppingItem =
+        runBlocking {
+            return@runBlocking getItem(shoppingItem.listId, shoppingItem.id)
+        }
+
     override fun createList(listName: String): ShoppingList =
         runBlocking<ShoppingList> {
             val createResponse = client.post(baseUrl) {
@@ -79,6 +88,20 @@ class ShoppingRepositoryImpl : ShoppingRepository {
             return@runBlocking ShoppingList(
                 id = createResponse.id,
                 name = listName
+            )
+        }
+
+    override fun getItem(listId: String, itemId: String): ShoppingItem =
+        runBlocking {
+            return@runBlocking ShoppingItem(
+                id = "20",
+                name = CrdtField("test"),
+                tag = CrdtField("test"),
+                suggestedUnit = CrdtField("test"),
+                amount = CrdtField(9f),
+                unit = CrdtField("test"),
+                checked = CrdtField(false),
+                listId = "abc"
             )
         }
 }

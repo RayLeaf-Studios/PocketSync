@@ -32,4 +32,6 @@ interface SyncService {
      * @return The created shopping list.
      */
     fun createShoppingList(listName: String): ShoppingList
+
+    fun updateItem(item: ShoppingItem): ShoppingItem
 }
