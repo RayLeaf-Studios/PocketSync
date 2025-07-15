@@ -21,7 +21,7 @@ data class HybridLogicalClock(
         return when {
             physicalComparison != 0 -> physicalComparison
             logicalComparison != 0 -> logicalComparison
-            else -> listOf<Int>(-1, 1).random()
+            else -> listOf(-1, 1).random()
         }
     }
 

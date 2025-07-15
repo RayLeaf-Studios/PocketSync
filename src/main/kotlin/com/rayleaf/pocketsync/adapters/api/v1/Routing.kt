@@ -14,6 +14,5 @@ fun Route.routing() {
 
     route("/v1") {
         shoppingList()
-        sockets()
     }
 }

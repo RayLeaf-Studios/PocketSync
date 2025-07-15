@@ -1,6 +1,8 @@
 package com.rayleaf.pocketsync.adapters.api.v1
 
-import com.rayleaf.pocketsync.adapters.api.v1.model.*
+import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toCore
+import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toDto
+import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingListDto
 import com.rayleaf.pocketsync.ports.`in`.SyncService
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -8,44 +10,34 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
 
-internal fun Route.shoppingList() {
+/**
+ * Route for managing shopping lists.
+ */
+fun Route.shoppingList() {
     val syncService by application.inject<SyncService>()
 
-    route("/shopping-lists") {
+    route("/shopping-lists/{name}") {
+
+        /**
+         * Get a shopping list by name.
+         */
         get {
-            call.respond(HttpStatusCode.NotImplemented)
+            val name = call.parameters["name"] ?: return@get call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping list name is required"
+            )
+
+            call.respond<ShoppingListDto>(syncService.getShoppingList(name).toDto())
         }
 
-        get("/{id}") {
-            val listId = call.parameters["id"] ?: return@get call.respond(HttpStatusCode.BadRequest)
-
-            call.respond(HttpStatusCode.OK, syncService.getShoppingItems(listId))
-        }
-
+        /**
+         * Add a new shopping list.
+         */
         post {
-            val body = call.receive<NewShoppingListDto>()
-            val newList = syncService.createShoppingList(body.name)
+            val shoppingListDto = call.receive<ShoppingListDto>()
 
-            call.respond<ShoppingListDto>(HttpStatusCode.Created, newList.toDto())
-        }
-
-        delete("/{id}") {
-            call.respond(HttpStatusCode.NotImplemented)
-        }
-
-        route("/{id}/items") {
-            post {
-                val listId = call.parameters["id"] ?: return@post call.respond(HttpStatusCode.BadRequest)
-                val body = call.receive<NewShoppingItemDto>()
-
-                call.respond(HttpStatusCode.Created, syncService.addShoppingItemToList(listId, body.toCore(listId)))
-            }
-
-            patch("/{itemId}") {
-                val body = call.receive<ShoppingItemDto>()
-
-                call.respond(HttpStatusCode.Created, syncService.updateItem(body.toCore()))
-            }
+            val shoppingList = syncService.addShoppingList(shoppingListDto.toCore())
+            call.respond(HttpStatusCode.Created, shoppingList.toDto())
         }
     }
 }

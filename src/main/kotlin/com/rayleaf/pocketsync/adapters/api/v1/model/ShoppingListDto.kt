@@ -1,17 +1,9 @@
 package com.rayleaf.pocketsync.adapters.api.v1.model
 
-import com.rayleaf.pocketsync.core.model.ShoppingList
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ShoppingListDto(
-    val id: String,
+class ShoppingListDto(
     val name: String,
-)
-
-internal fun ShoppingList.toDto(): ShoppingListDto = ShoppingListDto(id = id, name = name)
-
-@Serializable
-data class NewShoppingListDto(
-    val name: String,
+    val list: List<ShoppingCategoryDto>
 )

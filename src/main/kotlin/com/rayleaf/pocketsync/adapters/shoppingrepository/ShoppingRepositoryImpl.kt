@@ -15,11 +15,13 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import org.koin.core.annotation.Single
 
 /**
  * A simple implementation of [ShoppingRepository] using couch db
  * and its rest api for data persistence.
  */
+@Single(binds = [ShoppingRepository::class], createdAtStart = true)
 class ShoppingRepositoryImpl : ShoppingRepository {
     private val baseUrl = System.getenv("DB_URL")
 
@@ -31,11 +33,11 @@ class ShoppingRepositoryImpl : ShoppingRepository {
         }
     }
 
-    override fun createItem(listId: String, newItem: NewShoppingItem): ShoppingItem =
+    override fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem =
         runBlocking<ShoppingItem> {
             val createResponse = client.post(baseUrl) {
                 contentType(ContentType.Application.Json)
-                setBody<NewShoppingItemEntity>(newItem.toEntity())
+                setBody<NewShoppingItemEntity>(newShoppingItem.toEntity())
             }.body<CreationResponse>()
 
             val docResponse = client.get("$baseUrl/${createResponse.id}") {
@@ -69,12 +71,12 @@ class ShoppingRepositoryImpl : ShoppingRepository {
 
     override fun saveItem(shoppingItem: ShoppingItem): ShoppingItem =
         runBlocking {
-            return@runBlocking getItem(shoppingItem.listId, shoppingItem.id)
+            return@runBlocking getItem()
         }
 
     override fun createList(listName: String): ShoppingList =
-        runBlocking<ShoppingList> {
-            val createResponse = client.post(baseUrl) {
+        runBlocking {
+            client.post(baseUrl) {
                 contentType(ContentType.Application.Json)
                 setBody(
                     """
@@ -85,23 +87,17 @@ class ShoppingRepositoryImpl : ShoppingRepository {
                 )
             }.body<CreationResponse>()
 
-            return@runBlocking ShoppingList(
-                id = createResponse.id,
-                name = listName
-            )
+            return@runBlocking ShoppingList(listName, emptyList())
         }
 
-    override fun getItem(listId: String, itemId: String): ShoppingItem =
+    override fun getItem(): ShoppingItem =
         runBlocking {
             return@runBlocking ShoppingItem(
-                id = "20",
                 name = CrdtField("test"),
-                tag = CrdtField("test"),
                 suggestedUnit = CrdtField("test"),
                 amount = CrdtField(9f),
                 unit = CrdtField("test"),
                 checked = CrdtField(false),
-                listId = "abc"
             )
         }
 }

@@ -1,3 +1,3 @@
 package com.rayleaf.pocketsync.core.model
 
-data class ShoppingList(val id: String, val name: String)
+data class ShoppingList(val name: String, val list: Collection<ShoppingCategory>) : Mergeable

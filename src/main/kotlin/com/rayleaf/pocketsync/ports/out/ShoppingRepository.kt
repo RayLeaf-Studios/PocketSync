@@ -27,7 +27,7 @@ interface ShoppingRepository {
      */
     fun getItems(listId: String): List<ShoppingItem>
 
-    fun getItem(listId: String, itemId: String): ShoppingItem
+    fun getItem(): ShoppingItem
 
     fun saveItem(shoppingItem: ShoppingItem): ShoppingItem
 
