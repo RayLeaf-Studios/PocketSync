@@ -1,4 +1,4 @@
-package com.rayleaf.pocketsync.config
+package com.rayleaf.pocketsync.plugins
 
 import io.ktor.server.application.*
 import org.koin.ksp.generated.defaultModule

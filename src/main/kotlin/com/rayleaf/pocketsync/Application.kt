@@ -1,10 +1,10 @@
 package com.rayleaf.pocketsync
 
 import com.rayleaf.pocketsync.adapters.api.configureRouting
-import com.rayleaf.pocketsync.config.configureFrameworks
-import com.rayleaf.pocketsync.config.configureMonitoring
-import com.rayleaf.pocketsync.config.configureOpenApi
-import com.rayleaf.pocketsync.config.configureSecurity
+import com.rayleaf.pocketsync.plugins.configureFrameworks
+import com.rayleaf.pocketsync.plugins.configureMonitoring
+import com.rayleaf.pocketsync.plugins.configureOpenApi
+import com.rayleaf.pocketsync.plugins.configureSecurity
 import io.ktor.server.application.*
 import io.ktor.server.netty.*
 

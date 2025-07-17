@@ -1,4 +1,4 @@
-package com.rayleaf.pocketsync.config
+package com.rayleaf.pocketsync.plugins
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
@@ -40,7 +40,7 @@ fun Application.configureSecurity() {
                 }
             }
         }
-    
+
         form(name = "myauth2") {
             userParamName = "user"
             passwordParamName = "password"

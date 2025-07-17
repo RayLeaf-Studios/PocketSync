@@ -3,10 +3,11 @@ h2-version = "2.3.232"
 koin-version = "4.1.0"
 koin-ksp-version = "2.1.0"
 kotlin-version = "2.2.0"
-ktor-version = "3.2.1"
+ktor-version = "3.2.2"
 ksp-version = "2.2.0-2.0.2"
 khealth-version = "3.0.2"
 logback-version = "1.5.13"
+mongo-driver-version = "5.5.1"
 
 [libraries]
 ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor-version" }
@@ -28,10 +29,13 @@ ktor-server-request-validation = { module = "io.ktor:ktor-server-request-validat
 ktor-server-auth = { module = "io.ktor:ktor-server-auth", version.ref = "ktor-version" }
 ktor-server-auth-jwt = { module = "io.ktor:ktor-server-auth-jwt", version.ref = "ktor-version" }
 ktor-server-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor-version" }
+ktor-server-status-pages = { module = "io.ktor:ktor-server-status-pages", version.ref = "ktor-version" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback-version" }
 ktor-server-config-yaml = { module = "io.ktor:ktor-server-config-yaml", version.ref = "ktor-version" }
 ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor-version" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin-version" }
+mongo-driver-bom = { module = "org.mongodb:mongodb-driver-bom", version.ref = "mongo-driver-version" }
+mongo-driver-sync = { module = "org.mongodb:mongodb-driver-kotlin-sync", version.ref = "mongo-driver-version" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin-version" }
