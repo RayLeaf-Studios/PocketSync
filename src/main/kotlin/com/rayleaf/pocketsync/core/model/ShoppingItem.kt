@@ -8,11 +8,3 @@ data class ShoppingItem(
     var unit: CrdtField<String?>,
     var checked: CrdtField<Boolean>,
 ) : Mergeable
-
-data class NewShoppingItem(
-    val name: String,
-    val suggestedUnit: String?,
-    val amount: Float?,
-    val unit: String?,
-    val checked: Boolean = false,
-)

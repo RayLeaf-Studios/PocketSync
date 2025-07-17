@@ -15,7 +15,7 @@ object ShoppingListMapper {
      */
     fun ShoppingList.toDto() = ShoppingListDto(
         name,
-        list.map { it.toDto() }
+        content.map { it.toDto() }
     )
 
     /**
