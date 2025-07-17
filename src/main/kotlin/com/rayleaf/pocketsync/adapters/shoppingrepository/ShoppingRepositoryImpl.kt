@@ -1,21 +1,27 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository
 
-import com.rayleaf.pocketsync.adapters.shoppingrepository.model.*
+import com.mongodb.MongoException
+import com.mongodb.client.model.Filters
+import com.mongodb.kotlin.client.MongoClient
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toCore
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toCore
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toEntity
+import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingItemEntity
+import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingListEntity
+import com.rayleaf.pocketsync.common.errors.EnvVarError
+import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
+import com.rayleaf.pocketsync.common.exceptions.CommonNotFoundException
 import com.rayleaf.pocketsync.core.model.CrdtField
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
-import io.ktor.client.*
-import io.ktor.client.call.*
-import io.ktor.client.engine.java.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.client.request.*
-import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
+import io.ktor.util.logging.*
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
+import org.bson.BsonValue
 import org.koin.core.annotation.Single
+
+private val log = KtorSimpleLogger("com.rayleaf.pocketsync.adapters.shoppingrepository.ShoppingRepositoryImpl")
 
 /**
  * A simple implementation of [ShoppingRepository] using couch db
@@ -23,81 +29,55 @@ import org.koin.core.annotation.Single
  */
 @Single(binds = [ShoppingRepository::class], createdAtStart = true)
 class ShoppingRepositoryImpl : ShoppingRepository {
-    private val baseUrl = System.getenv("DB_URL")
+    private val dbUrl = System.getenv("DB_URL") ?: throw EnvVarError("DB_URL is not set")
+    private val dbName = System.getenv("DB_NAME") ?: throw EnvVarError("DB_NAME is not set")
 
-    private val client = HttpClient(Java) {
-        install(ContentNegotiation) {
-            json(Json {
-                ignoreUnknownKeys = true
-            })
-        }
-    }
+    private val db = MongoClient.create(dbUrl).getDatabase(dbName)
+    private val shoppingListCollection = db.getCollection<ShoppingListEntity>("shopping_lists")
 
     override fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem =
-        runBlocking<ShoppingItem> {
-            val createResponse = client.post(baseUrl) {
-                contentType(ContentType.Application.Json)
-                setBody<NewShoppingItemEntity>(newShoppingItem.toEntity())
-            }.body<CreationResponse>()
-
-            val docResponse = client.get("$baseUrl/${createResponse.id}") {
-                contentType(ContentType.Application.Json)
-            }
-
-            val shoppingItem = docResponse.body<ShoppingItemEntity>()
-
-            return@runBlocking shoppingItem.toCore()
-        }
-
-    override fun getItems(listId: String): List<ShoppingItem> =
-        runBlocking<List<ShoppingItem>> {
-            val docResponse = client.post("$baseUrl/_find") {
-                contentType(ContentType.Application.Json)
-                setBody(
-                    """
-                    {
-                        "selector": {
-                            "listId": "$listId"
-                        }
-                    }
-                    """.trimIndent()
-                )
-            }
-
-            val shoppingItems = docResponse.body<QueryResponse>().docs
-
-            return@runBlocking shoppingItems.map { it.toCore() }
-        }
-
-    override fun saveItem(shoppingItem: ShoppingItem): ShoppingItem =
         runBlocking {
-            return@runBlocking getItem()
-        }
 
-    override fun createList(listName: String): ShoppingList =
-        runBlocking {
-            client.post(baseUrl) {
-                contentType(ContentType.Application.Json)
-                setBody(
-                    """
-                    {
-                        "name": "$listName"
-                    }
-                    """.trimIndent()
-                )
-            }.body<CreationResponse>()
-
-            return@runBlocking ShoppingList(listName, emptyList())
-        }
-
-    override fun getItem(): ShoppingItem =
-        runBlocking {
-            return@runBlocking ShoppingItem(
+            return@runBlocking ShoppingItemEntity(
                 name = CrdtField("test"),
-                suggestedUnit = CrdtField("test"),
-                amount = CrdtField(9f),
-                unit = CrdtField("test"),
-                checked = CrdtField(false),
-            )
+                suggestedUnit = CrdtField("suggested_unit"),
+                amount = CrdtField(30f),
+                unit = CrdtField("suggested_unit"),
+                checked = CrdtField(false)
+            ).toCore()
         }
+
+    override fun createList(list: ShoppingList): ShoppingList =
+        runBlocking {
+            val listEntity = list.toEntity()
+
+            val insertResult = try {
+                shoppingListCollection.insertOne(listEntity)
+            } catch (e: MongoException) {
+                log.error("Failed to insert shopping list: ${e.message}")
+                throw CommonBadRequestException()
+            }
+
+            return@runBlocking getEntity(insertResult.insertedId).toCore()
+        }
+
+    override fun getListByName(name: String): ShoppingList {
+        TODO("Not yet implemented")
+    }
+
+    private fun getEntity(id: BsonValue?): ShoppingListEntity {
+        return runBlocking {
+            val entity = try {
+                shoppingListCollection
+                    .find<ShoppingListEntity>(Filters.eq("id", id))
+                    .limit(1)
+                    .first()
+            } catch (e: MongoException) {
+                log.error("Failed to find shopping list by id: ${e.message}")
+                throw CommonNotFoundException()
+            }
+
+            return@runBlocking entity
+        }
+    }
 }

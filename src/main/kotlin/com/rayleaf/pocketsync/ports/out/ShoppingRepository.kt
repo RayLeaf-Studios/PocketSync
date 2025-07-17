@@ -20,22 +20,18 @@ interface ShoppingRepository {
     fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem
 
     /**
-     * Retrieves all shopping items for a given list ID.
-     *
-     * @param listId The ID of the shopping list to retrieve items from.
-     * @return A list of shopping items for the specified list ID.
-     */
-    fun getItems(listId: String): List<ShoppingItem>
-
-    fun getItem(): ShoppingItem
-
-    fun saveItem(shoppingItem: ShoppingItem): ShoppingItem
-
-    /**
      * Creates a new shopping list.
      *
-     * @param listName The name of the new shopping list.
+     * @param list The shopping list to be created.
      * @return The created shopping list.
      */
-    fun createList(listName: String): ShoppingList
+    fun createList(list: ShoppingList): ShoppingList
+
+    /**
+     * Retrieves a shopping list by its name.
+     *
+     * @param name The name of the shopping list to retrieve.
+     * @return The shopping list with the specified name.
+     */
+    fun getListByName(name: String): ShoppingList
 }
