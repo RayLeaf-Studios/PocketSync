@@ -1,10 +1,7 @@
 package com.rayleaf.pocketsync
 
 import com.rayleaf.pocketsync.adapters.api.configureRouting
-import com.rayleaf.pocketsync.plugins.configureFrameworks
-import com.rayleaf.pocketsync.plugins.configureMonitoring
-import com.rayleaf.pocketsync.plugins.configureOpenApi
-import com.rayleaf.pocketsync.plugins.configureSecurity
+import com.rayleaf.pocketsync.plugins.*
 import io.ktor.server.application.*
 import io.ktor.server.netty.*
 
@@ -18,4 +15,5 @@ fun Application.module() {
     configureOpenApi()
     configureSecurity()
     configureRouting()
+    configureStatusPages()
 }
