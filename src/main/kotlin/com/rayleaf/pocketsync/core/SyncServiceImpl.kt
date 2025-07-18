@@ -21,9 +21,7 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         if (lists.isNotEmpty())
             list.name = "${list.name} (${lists.size + 1})"
 
-        shoppingRepository.createList(list)
-
-        return ShoppingList("Default List", emptyList())
+        return shoppingRepository.createList(list)
     }
 
     override fun getShoppingLists(name: String): Collection<ShoppingList> {

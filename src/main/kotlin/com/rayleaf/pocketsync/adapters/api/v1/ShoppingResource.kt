@@ -1,7 +1,9 @@
 package com.rayleaf.pocketsync.adapters.api.v1
 
+import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingListMapper.toListDto
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toDto
+import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingListDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingListDto
 import com.rayleaf.pocketsync.ports.`in`.SyncService
 import io.ktor.http.*
@@ -34,7 +36,7 @@ fun Route.shoppingList() {
          * Add a new shopping list.
          */
         post {
-            val shoppingListDto = call.receive<ShoppingListDto>()
+            val shoppingListDto = call.receive<NewShoppingListDto>().toListDto()
 
             val shoppingList = syncService.addShoppingList(shoppingListDto.toCore())
             call.respond(HttpStatusCode.Created, shoppingList.toDto())
