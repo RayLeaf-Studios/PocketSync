@@ -18,8 +18,5 @@ object ShoppingCategoryMapper {
     /**
      * Mapper functions to convert [ShoppingCategory] to [ShoppingCategoryDto].
      */
-    fun ShoppingCategory.toDto() = ShoppingCategoryDto(
-        name,
-        items.map { it.toDto() }
-    )
+    fun ShoppingCategory.toDto() = ShoppingCategoryDto(name, items.map { it.toDto() })
 }

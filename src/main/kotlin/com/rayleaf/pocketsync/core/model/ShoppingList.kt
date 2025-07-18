@@ -1,3 +1,12 @@
 package com.rayleaf.pocketsync.core.model
 
-data class ShoppingList(val name: String, val content: Collection<ShoppingCategory>) : Mergeable
+/**
+ * Represents a shopping list, containing a name and a collection of shopping categories.
+ *
+ * @property name The name of the shopping list.
+ * @property content The collection of shopping categories in this list.
+ */
+data class ShoppingList(
+    var name: String,
+    var content: Collection<ShoppingCategory>
+) : Mergeable

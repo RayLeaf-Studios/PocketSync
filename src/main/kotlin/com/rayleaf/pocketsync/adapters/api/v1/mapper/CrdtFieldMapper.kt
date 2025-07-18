@@ -5,6 +5,12 @@ import com.rayleaf.pocketsync.adapters.api.v1.mapper.HybridLogicalClockMapper.to
 import com.rayleaf.pocketsync.adapters.api.v1.model.CrdtFieldDto
 import com.rayleaf.pocketsync.core.model.CrdtField
 
+/**
+ * Mapper functions for converting between [CrdtField] and [CrdtFieldDto].
+ *
+ * This object provides extension functions to convert between the core model
+ * and its Data Transfer Object (DTO) representation.
+ */
 object CrdtFieldMapper {
     /**
      * Mapper functions to convert [CrdtField] to [CrdtFieldDto].
