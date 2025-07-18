@@ -2,30 +2,30 @@ package com.rayleaf.pocketsync.adapters.shoppingrepository
 
 import com.mongodb.MongoException
 import com.mongodb.client.model.Filters
+import com.mongodb.client.model.Filters.regex
+import com.mongodb.client.model.Indexes
 import com.mongodb.kotlin.client.MongoClient
-import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toEntity
-import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingItemEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingListEntity
 import com.rayleaf.pocketsync.common.errors.EnvVarError
 import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
+import com.rayleaf.pocketsync.common.exceptions.CommonInternalServerException
 import com.rayleaf.pocketsync.common.exceptions.CommonNotFoundException
-import com.rayleaf.pocketsync.core.model.CrdtField
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.util.logging.*
 import kotlinx.coroutines.runBlocking
-import org.bson.BsonValue
+import org.bson.BsonObjectId
 import org.koin.core.annotation.Single
 
 private val log = KtorSimpleLogger("com.rayleaf.pocketsync.adapters.shoppingrepository.ShoppingRepositoryImpl")
 
 /**
- * A simple implementation of [ShoppingRepository] using couch db
- * and its rest api for data persistence.
+ * Implementation of [ShoppingRepository] that interacts with MongoDB to manage shopping lists and items.
+ * It provides methods to create shopping items and lists, and retrieve lists by name.
  */
 @Single(binds = [ShoppingRepository::class], createdAtStart = true)
 class ShoppingRepositoryImpl : ShoppingRepository {
@@ -35,17 +35,14 @@ class ShoppingRepositoryImpl : ShoppingRepository {
     private val db = MongoClient.create(dbUrl).getDatabase(dbName)
     private val shoppingListCollection = db.getCollection<ShoppingListEntity>("shopping_lists")
 
-    override fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem =
-        runBlocking {
+    init {
+        // Create an index on the name field for faster lookups
+        shoppingListCollection.createIndex(Indexes.ascending(ShoppingListEntity::name.name))
+    }
 
-            return@runBlocking ShoppingItemEntity(
-                name = CrdtField("test"),
-                suggestedUnit = CrdtField("suggested_unit"),
-                amount = CrdtField(30f),
-                unit = CrdtField("suggested_unit"),
-                checked = CrdtField(false)
-            ).toCore()
-        }
+    override fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem {
+        TODO("Not yet implemented")
+    }
 
     override fun createList(list: ShoppingList): ShoppingList =
         runBlocking {
@@ -53,23 +50,44 @@ class ShoppingRepositoryImpl : ShoppingRepository {
 
             val insertResult = try {
                 shoppingListCollection.insertOne(listEntity)
+                    .apply {
+                        if (insertedId != null) return@apply
+
+                        log.error("Insert operation did not return an ID")
+                        throw CommonInternalServerException("Insert operation did not return an ID")
+                    }
             } catch (e: MongoException) {
                 log.error("Failed to insert shopping list: ${e.message}")
                 throw CommonBadRequestException()
             }
 
-            return@runBlocking getEntity(insertResult.insertedId).toCore()
+            return@runBlocking getEntity(insertResult.insertedId!!.asObjectId()).toCore()
         }
 
-    override fun getListByName(name: String): ShoppingList {
-        TODO("Not yet implemented")
-    }
+    override fun getListsByName(name: String): Collection<ShoppingList> =
+        runBlocking {
+            val lists = try {
+                val regex = Regex(name, RegexOption.IGNORE_CASE)
 
-    private fun getEntity(id: BsonValue?): ShoppingListEntity {
+                shoppingListCollection
+                    .find<ShoppingListEntity>(
+                        regex(ShoppingListEntity::name.name, regex.pattern)
+                    )
+                    .limit(10)
+                    .toList()
+            } catch (e: MongoException) {
+                log.error("Failed to find shopping lists by name: ${e.message}")
+                throw CommonNotFoundException()
+            }
+
+            return@runBlocking lists.map { it.toCore() }
+        }
+
+    private fun getEntity(id: BsonObjectId): ShoppingListEntity {
         return runBlocking {
             val entity = try {
                 shoppingListCollection
-                    .find<ShoppingListEntity>(Filters.eq("id", id))
+                    .find<ShoppingListEntity>(Filters.eq("_id", id.value))
                     .limit(1)
                     .first()
             } catch (e: MongoException) {

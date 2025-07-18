@@ -33,5 +33,5 @@ interface ShoppingRepository {
      * @param name The name of the shopping list to retrieve.
      * @return The shopping list with the specified name.
      */
-    fun getListByName(name: String): ShoppingList
+    fun getListsByName(name: String): Collection<ShoppingList>
 }

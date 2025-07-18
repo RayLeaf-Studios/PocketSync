@@ -16,18 +16,18 @@ import org.koin.ktor.ext.inject
 fun Route.shoppingList() {
     val syncService by application.inject<SyncService>()
 
-    route("/shopping-lists/{name}") {
+    route("/shopping-lists") {
 
         /**
          * Get a shopping list by name.
          */
-        get {
+        get("/{name}") {
             val name = call.parameters["name"] ?: return@get call.respond(
                 HttpStatusCode.BadRequest,
                 "Shopping list name is required"
             )
 
-            call.respond<ShoppingListDto>(syncService.getShoppingList(name).toDto())
+            call.respond<Collection<ShoppingListDto>>(syncService.getShoppingLists(name).toDto())
         }
 
         /**

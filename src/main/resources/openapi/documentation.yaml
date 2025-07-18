@@ -7,6 +7,22 @@ servers:
   - url: "http://localhost:8080"
     description: "Local server"
 paths:
+  /api/v1/shopping-lists:
+    post:
+      description: "Add a new shopping list."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShoppingListDto"
+        required: true
+      responses:
+        "201":
+          description: "Created"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ShoppingListDto"
   /api/v1/shopping-lists/{name}:
     get:
       description: "Get a shopping list by name."
@@ -31,28 +47,9 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/ShoppingListDto"
-    post:
-      description: "Add a new shopping list."
-      parameters:
-        - name: "name"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ShoppingListDto"
-        required: true
-      responses:
-        "201":
-          description: "Created"
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ShoppingListDto"
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/ShoppingListDto"
   /protected/route/basic:
     get:
       description: ""

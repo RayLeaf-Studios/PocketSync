@@ -22,5 +22,5 @@ interface SyncService {
      * @param name The name of the shopping list to retrieve.
      * @return The shopping list associated with the given name.
      */
-    fun getShoppingList(name: String): ShoppingList
+    fun getShoppingLists(name: String): Collection<ShoppingList>
 }
