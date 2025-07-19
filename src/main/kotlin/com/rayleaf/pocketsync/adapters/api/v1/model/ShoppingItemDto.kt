@@ -13,21 +13,9 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class ShoppingItemDto(
-    var name: CrdtFieldDto<String>,
+    var name: CrdtFieldDto<String?>,
     var suggestedUnit: CrdtFieldDto<String?>,
     var amount: CrdtFieldDto<Float?>,
     var unit: CrdtFieldDto<String?>,
     var checked: CrdtFieldDto<Boolean>,
-) {
-
-    /**
-     * Creates a new [ShoppingItemDto] with the given primitives.
-     */
-    constructor(name: String, suggestedUnit: String?, amount: Float?, unit: String?, checked: Boolean) : this(
-        CrdtFieldDto(name),
-        CrdtFieldDto(suggestedUnit),
-        CrdtFieldDto(amount),
-        CrdtFieldDto(unit),
-        CrdtFieldDto(checked)
-    )
-}
+)

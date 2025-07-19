@@ -11,7 +11,7 @@ package com.rayleaf.pocketsync.core.model
  * @property checked Indicates whether the item is checked or not.
  */
 data class ShoppingItem(
-    var name: CrdtField<String>,
+    var name: CrdtField<String?>,
     var suggestedUnit: CrdtField<String?>,
     var amount: CrdtField<Float?>,
     var unit: CrdtField<String?>,

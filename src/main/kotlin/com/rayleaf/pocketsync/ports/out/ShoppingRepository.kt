@@ -28,10 +28,11 @@ interface ShoppingRepository {
     fun createList(list: ShoppingList): ShoppingList
 
     /**
-     * Retrieves a shopping list by its name.
+     * Retrieves shopping lists by their name.
+     * The first 10 lists that contain the given name will be returned.
      *
-     * @param name The name of the shopping list to retrieve.
-     * @return The shopping list with the specified name.
+     * @param name The name of the shopping lists to retrieve.
+     * @return A collection of shopping lists that match the given name.
      */
     fun getListsByName(name: String): Collection<ShoppingList>
 }

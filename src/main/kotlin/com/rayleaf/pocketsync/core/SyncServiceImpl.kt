@@ -18,7 +18,7 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         validateShoppingListName(list.name)
 
         val lists = shoppingRepository.getListsByName(list.name)
-        if (lists.isNotEmpty())
+        if (lists.isNotEmpty()) // todo better duplication handling; check for exact names; maybe try to track counts
             list.name = "${list.name} (${lists.size + 1})"
 
         return shoppingRepository.createList(list)

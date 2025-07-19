@@ -8,11 +8,11 @@ import io.ktor.server.routing.*
  */
 fun Route.routing() {
     install(RequestValidation) {
-        validate<String> { bodyText ->
-            if (!bodyText.startsWith("Hello"))
-                ValidationResult.Invalid("Body text should start with 'Hello'")
-            else ValidationResult.Valid
-        }
+//        validate<String> { bodyText ->
+//            if (!bodyText.startsWith("Hello"))
+//                ValidationResult.Invalid("Body text should start with 'Hello'")
+//            else ValidationResult.Valid
+//        }
     }
 
     route("/v1") {

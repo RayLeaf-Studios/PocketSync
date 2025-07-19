@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class NewShoppingItemDto(
-    val name: String,
+    val name: String?,
     val suggestedUnit: String?,
     val amount: Float?,
     val unit: String?,
