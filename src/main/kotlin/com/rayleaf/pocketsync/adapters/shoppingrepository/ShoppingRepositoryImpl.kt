@@ -1,7 +1,7 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository
 
 import com.mongodb.MongoException
-import com.mongodb.client.model.Filters
+import com.mongodb.client.model.Filters.eq
 import com.mongodb.client.model.Filters.regex
 import com.mongodb.client.model.Indexes
 import com.mongodb.kotlin.client.MongoClient
@@ -19,9 +19,10 @@ import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.util.logging.*
 import kotlinx.coroutines.runBlocking
 import org.bson.BsonObjectId
+import org.bson.types.ObjectId
 import org.koin.core.annotation.Single
 
-private val log = KtorSimpleLogger("com.rayleaf.pocketsync.adapters.shoppingrepository.ShoppingRepositoryImpl")
+private val log = KtorSimpleLogger(ShoppingRepository::class.java.packageName)
 
 /**
  * Implementation of [ShoppingRepository] that interacts with MongoDB to manage shopping lists and items.
@@ -30,14 +31,17 @@ private val log = KtorSimpleLogger("com.rayleaf.pocketsync.adapters.shoppingrepo
 @Single(binds = [ShoppingRepository::class], createdAtStart = true)
 class ShoppingRepositoryImpl : ShoppingRepository {
     private val dbUrl = System.getenv("DB_URL") ?: throw EnvVarError("DB_URL is not set")
+    private val dbUser = System.getenv("DB_USER") ?: throw EnvVarError("DB_USER is not set")
+    private val dbPassword = System.getenv("DB_PASSWORD") ?: throw EnvVarError("DB_PASSWORD is not set")
     private val dbName = System.getenv("DB_NAME") ?: throw EnvVarError("DB_NAME is not set")
 
-    private val db = MongoClient.create(dbUrl).getDatabase(dbName)
+    private val db = MongoClient.create("mongodb://$dbUser:$dbPassword@$dbUrl").getDatabase(dbName)
     private val shoppingListCollection = db.getCollection<ShoppingListEntity>("shopping_lists")
 
     init {
         // Create an index on the name field for faster lookups
         shoppingListCollection.createIndex(Indexes.ascending(ShoppingListEntity::name.name))
+        log.info("Connected to MongoDB at $dbUrl, using database '$dbName'")
     }
 
     override fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem {
@@ -83,11 +87,29 @@ class ShoppingRepositoryImpl : ShoppingRepository {
             return@runBlocking lists.map { it.toCore() }
         }
 
+    override fun deleteList(id: String) {
+        runBlocking {
+            try {
+                val deleteResult = shoppingListCollection.deleteOne(eq("_id", ObjectId(id)))
+                if (deleteResult.deletedCount == 0L) {
+                    log.warn("No shopping list found with id: $id")
+                    throw CommonNotFoundException()
+                }
+            } catch (_: IllegalArgumentException) {
+                log.error("Invalid ObjectId format for id: $id")
+                throw CommonBadRequestException("Invalid id format")
+            } catch (e: MongoException) {
+                log.error("Failed to delete shopping list: ${e.message}")
+                throw CommonInternalServerException("Failed to delete shopping list")
+            }
+        }
+    }
+
     private fun getEntity(id: BsonObjectId): ShoppingListEntity {
         return runBlocking {
             val entity = try {
                 shoppingListCollection
-                    .find<ShoppingListEntity>(Filters.eq("_id", id.value))
+                    .find<ShoppingListEntity>(eq("_id", id.value))
                     .limit(1)
                     .first()
             } catch (e: MongoException) {

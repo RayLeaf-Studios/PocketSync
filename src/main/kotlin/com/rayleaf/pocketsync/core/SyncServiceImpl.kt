@@ -29,4 +29,8 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
 
         return shoppingRepository.getListsByName(name)
     }
+
+    override fun deleteShoppingList(id: String) {
+        shoppingRepository.deleteList(id)
+    }
 }

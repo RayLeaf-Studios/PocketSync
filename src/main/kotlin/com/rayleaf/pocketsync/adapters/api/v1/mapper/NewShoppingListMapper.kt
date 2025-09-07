@@ -12,5 +12,5 @@ object NewShoppingListMapper {
     /**
      * Mapper functions to convert [NewShoppingListDto] to [ShoppingListDto].
      */
-    fun NewShoppingListDto.toListDto() = ShoppingListDto(name, list.map { it.toCategoryDto() })
+    fun NewShoppingListDto.toListDto() = ShoppingListDto("", name, list.map { it.toCategoryDto() })
 }

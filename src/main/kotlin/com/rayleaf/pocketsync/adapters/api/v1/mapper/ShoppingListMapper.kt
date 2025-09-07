@@ -13,7 +13,7 @@ object ShoppingListMapper {
     /**
      * Mapper functions to convert [ShoppingListDto] to [ShoppingList].
      */
-    fun ShoppingList.toDto() = ShoppingListDto(name, content.map { it.toDto() })
+    fun ShoppingList.toDto() = ShoppingListDto(id, name, content.map { it.toDto() })
 
     /**
      * Mapper functions to convert a collection of [ShoppingList] to a collection of [ShoppingListDto].
@@ -23,5 +23,5 @@ object ShoppingListMapper {
     /**
      * Mapper functions to convert [ShoppingList] to [ShoppingListDto].
      */
-    fun ShoppingListDto.toCore() = ShoppingList(name, list.map { it.toCore() })
+    fun ShoppingListDto.toCore() = ShoppingList(id, name, list.map { it.toCore() })
 }

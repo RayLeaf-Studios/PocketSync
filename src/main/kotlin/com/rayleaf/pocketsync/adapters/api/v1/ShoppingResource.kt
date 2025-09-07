@@ -41,5 +41,18 @@ fun Route.shoppingList() {
             val shoppingList = syncService.addShoppingList(shoppingListDto.toCore())
             call.respond(HttpStatusCode.Created, shoppingList.toDto())
         }
+
+        /**
+         * Delete a shopping list by ID.
+         */
+        delete("/{id}") {
+            val id = call.parameters["id"] ?: return@delete call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping list ID is required"
+            )
+
+            syncService.deleteShoppingList(id)
+            call.respond(HttpStatusCode.NoContent)
+        }
     }
 }

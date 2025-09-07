@@ -23,4 +23,11 @@ interface SyncService {
      * @return The shopping list associated with the given name.
      */
     fun getShoppingLists(name: String): Collection<ShoppingList>
+
+    /**
+     * Deletes a shopping list by its ID.
+     *
+     * @param id The ID of the shopping list to delete.
+     */
+    fun deleteShoppingList(id: String)
 }
