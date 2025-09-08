@@ -1,7 +1,6 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository.model
 
 import com.rayleaf.pocketsync.core.model.CrdtField
-import kotlinx.serialization.Serializable
 
 /**
  * Entity representing a shopping item.
@@ -12,7 +11,6 @@ import kotlinx.serialization.Serializable
  * @property unit The unit of the shopping item.
  * @property checked Whether the shopping item is checked or not.
  */
-@Serializable
 data class ShoppingItemEntity(
     val name: CrdtField<String?>,
     val suggestedUnit: CrdtField<String?>,

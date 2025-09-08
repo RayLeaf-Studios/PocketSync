@@ -1,8 +1,6 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository.model
 
-import com.rayleaf.pocketsync.adapters.shoppingrepository.util.ObjectIdSerializer
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
+import org.bson.codecs.pojo.annotations.BsonId
 import org.bson.types.ObjectId
 
 /**
@@ -12,10 +10,9 @@ import org.bson.types.ObjectId
  * @property name The name of the shopping list.
  * @property content The collection of shopping categories in this shopping list.
  */
-@Serializable
 data class ShoppingListEntity(
-    @SerialName("_id")
-    @Serializable(with = ObjectIdSerializer::class) val id: ObjectId,
+    @param:BsonId
+    val id: ObjectId?,
     val name: String,
     val content: Collection<ShoppingCategoryEntity>,
 )
