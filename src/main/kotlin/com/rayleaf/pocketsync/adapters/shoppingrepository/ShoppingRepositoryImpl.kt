@@ -87,7 +87,16 @@ class ShoppingRepositoryImpl : ShoppingRepository {
             return@runBlocking lists.map { it.toCore() }
         }
 
-    override fun deleteList(id: String) {
+    override fun isListNameTaken(name: String): Boolean =
+        runBlocking {
+            val result = shoppingListCollection
+                .find(eq(ShoppingListEntity::name.name, name))
+                .firstOrNull()
+
+            return@runBlocking result != null
+        }
+
+    override fun deleteList(id: String) =
         runBlocking {
             try {
                 val deleteResult = shoppingListCollection.deleteOne(eq("_id", ObjectId(id)))
@@ -103,10 +112,9 @@ class ShoppingRepositoryImpl : ShoppingRepository {
                 throw CommonInternalServerException("Failed to delete shopping list")
             }
         }
-    }
 
-    private fun getEntity(id: BsonObjectId): ShoppingListEntity {
-        return runBlocking {
+    private fun getEntity(id: BsonObjectId): ShoppingListEntity =
+        runBlocking {
             val entity = try {
                 shoppingListCollection
                     .find<ShoppingListEntity>(eq("_id", id.value))
@@ -119,5 +127,4 @@ class ShoppingRepositoryImpl : ShoppingRepository {
 
             return@runBlocking entity
         }
-    }
 }

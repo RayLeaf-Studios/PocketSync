@@ -1,5 +1,6 @@
 package com.rayleaf.pocketsync.core
 
+import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.util.ValidationUtil.validateShoppingListName
 import com.rayleaf.pocketsync.ports.`in`.SyncService
@@ -17,9 +18,8 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
     override fun addShoppingList(list: ShoppingList): ShoppingList {
         validateShoppingListName(list.name)
 
-        val lists = shoppingRepository.getListsByName(list.name)
-        if (lists.isNotEmpty()) // todo better duplication handling; check for exact names; maybe try to track counts
-            list.name = "${list.name} (${lists.size + 1})"
+        if (shoppingRepository.isListNameTaken(list.name))
+            throw CommonBadRequestException()
 
         return shoppingRepository.createList(list)
     }

@@ -10,6 +10,7 @@ interface SyncService {
 
     /**
      * Adds a new shopping item to a list.
+     * If a list with the same name already exists, an error is thrown.
      *
      * @param list The list to be added.
      * @return The added shopping item.

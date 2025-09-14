@@ -37,6 +37,14 @@ interface ShoppingRepository {
     fun getListsByName(name: String): Collection<ShoppingList>
 
     /**
+     * Checks if a shopping list name is already taken.
+     *
+     * @param name The name to check for availability.
+     * @return True if the name is taken, false otherwise.
+     */
+    fun isListNameTaken(name: String): Boolean
+
+    /**
      * Deletes a shopping list by its ID.
      *
      * @param id The ID of the shopping list to delete.
