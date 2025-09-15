@@ -1,8 +1,11 @@
 package com.rayleaf.pocketsync.adapters.api.v1
 
+import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingItemMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingListMapper.toListDto
+import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingItemMapper.toDto
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toDto
+import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingItemDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingListDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingListDto
 import com.rayleaf.pocketsync.ports.`in`.SyncService

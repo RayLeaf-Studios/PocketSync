@@ -1,11 +1,16 @@
 package com.rayleaf.pocketsync.core
 
 import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
+import com.rayleaf.pocketsync.core.model.NewShoppingItem
+import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.util.ValidationUtil.validateShoppingListName
 import com.rayleaf.pocketsync.ports.`in`.SyncService
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
+import io.ktor.util.logging.*
 import org.koin.core.annotation.Single
+
+val log = KtorSimpleLogger(SyncServiceImpl::class.java.packageName)
 
 /**
  * Implementation of the SyncService interface for managing shopping lists.
@@ -18,10 +23,16 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
     override fun addShoppingList(list: ShoppingList): ShoppingList {
         validateShoppingListName(list.name)
 
-        if (shoppingRepository.isListNameTaken(list.name))
+        if (shoppingRepository.isListNameTaken(list.name)) {
+            log.error("Shopping list with name '${list.name}' already exists")
             throw CommonBadRequestException()
+        }
 
         return shoppingRepository.createList(list)
+    }
+
+    override fun addShoppingItem(listId: String, item: NewShoppingItem): ShoppingItem {
+        return shoppingRepository.createItem(listId, item)
     }
 
     override fun getShoppingLists(name: String): Collection<ShoppingList> {
