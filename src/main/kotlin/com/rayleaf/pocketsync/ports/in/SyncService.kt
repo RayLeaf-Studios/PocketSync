@@ -26,7 +26,7 @@ interface SyncService {
      * @param item The shopping item to be added.
      * @return The added shopping item.
      */
-    fun addShoppingItem(listId: String, item: NewShoppingItem): ShoppingItem
+    fun addShoppingItem(listId: String, item: NewShoppingItem, category: String): ShoppingItem
 
     /**
      * Retrieves a shopping list by its name.

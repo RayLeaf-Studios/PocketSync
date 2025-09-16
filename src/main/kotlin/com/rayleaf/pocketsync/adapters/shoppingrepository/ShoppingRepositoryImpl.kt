@@ -1,12 +1,15 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository
 
 import com.mongodb.MongoException
-import com.mongodb.client.model.Filters.eq
-import com.mongodb.client.model.Filters.regex
+import com.mongodb.client.model.Filters.*
 import com.mongodb.client.model.Indexes
+import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.MongoClient
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.NewShoppingItemMapper.toEntity
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toEntity
+import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingCategoryEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingListEntity
 import com.rayleaf.pocketsync.common.errors.EnvVarError
 import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
@@ -44,9 +47,42 @@ class ShoppingRepositoryImpl : ShoppingRepository {
         log.info("Connected to MongoDB at $dbUrl, using database '$dbName'")
     }
 
-    override fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem {
-        TODO("Not yet implemented")
-    }
+    override fun createItem(listId: String, newShoppingItem: NewShoppingItem, category: String): ShoppingItem =
+        runBlocking {
+            val itemEntity = newShoppingItem.toEntity()
+
+            try {
+                val hasCat = shoppingListCollection.find(
+                    and(
+                        eq("_id", ObjectId(listId)),
+                        eq("content.name", category)
+                    )
+                ).firstOrNull() != null
+
+                if (!hasCat) {
+                    shoppingListCollection.updateOne(
+                        eq("_id", ObjectId(listId)),
+                        Updates.push("content", ShoppingCategoryEntity(name = category))
+                    )
+                }
+
+                shoppingListCollection.updateOne(
+                    and(
+                        eq("_id", ObjectId(listId)),
+                        eq("content.name", category)
+                    ),
+                    Updates.push("content.$.items", itemEntity),
+                )
+            } catch (_: IllegalArgumentException) {
+                log.error("Invalid ObjectId format for listId: $listId")
+                throw CommonBadRequestException("Invalid listId format")
+            } catch (e: MongoException) {
+                log.error("Failed to add item to shopping list: ${e.message}")
+                throw CommonInternalServerException("Failed to add item to shopping list")
+            }
+
+            return@runBlocking itemEntity.toCore()
+        }
 
     override fun createList(list: ShoppingList): ShoppingList =
         runBlocking {
@@ -115,15 +151,15 @@ class ShoppingRepositoryImpl : ShoppingRepository {
 
     private fun getEntity(id: BsonObjectId): ShoppingListEntity =
         runBlocking {
-            val entity = try {
+            val entity =
                 shoppingListCollection
                     .find<ShoppingListEntity>(eq("_id", id.value))
                     .limit(1)
-                    .first()
-            } catch (e: MongoException) {
-                log.error("Failed to find shopping list by id: ${e.message}")
-                throw CommonNotFoundException()
-            }
+                    .firstOrNull()
+                    ?: run {
+                        log.error("No shopping list found with id: ${id.value}")
+                        throw CommonNotFoundException()
+                    }
 
             return@runBlocking entity
         }

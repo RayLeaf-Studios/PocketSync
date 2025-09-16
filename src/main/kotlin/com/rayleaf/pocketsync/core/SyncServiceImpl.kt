@@ -31,8 +31,8 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         return shoppingRepository.createList(list)
     }
 
-    override fun addShoppingItem(listId: String, item: NewShoppingItem): ShoppingItem {
-        return shoppingRepository.createItem(listId, item)
+    override fun addShoppingItem(listId: String, item: NewShoppingItem, category: String): ShoppingItem {
+        return shoppingRepository.createItem(listId, item, category)
     }
 
     override fun getShoppingLists(name: String): Collection<ShoppingList> {

@@ -46,6 +46,24 @@ fun Route.shoppingList() {
         }
 
         /**
+         * Add a new shopping item to a list.
+         */
+        post("/{id}/{category}/items") {
+            val id = call.parameters["id"] ?: return@post call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping list ID is required"
+            )
+            val category = call.parameters["category"] ?: return@post call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping category is required"
+            )
+            val newShoppingItemDto = call.receive<NewShoppingItemDto>()
+
+            val shoppingItem = syncService.addShoppingItem(id, newShoppingItemDto.toCore(), category)
+            call.respond(HttpStatusCode.Created, shoppingItem.toDto())
+        }
+
+        /**
          * Delete a shopping list by ID.
          */
         delete("/{id}") {

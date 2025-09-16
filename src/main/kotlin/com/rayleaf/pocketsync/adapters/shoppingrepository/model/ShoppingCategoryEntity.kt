@@ -8,5 +8,5 @@ package com.rayleaf.pocketsync.adapters.shoppingrepository.model
  */
 data class ShoppingCategoryEntity(
     val name: String,
-    val items: List<ShoppingItemEntity>,
+    val items: List<ShoppingItemEntity> = emptyList(),
 )

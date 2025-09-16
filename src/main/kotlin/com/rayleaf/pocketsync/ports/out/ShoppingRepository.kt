@@ -17,7 +17,7 @@ interface ShoppingRepository {
      * @param newShoppingItem The new shopping item to be added.
      * @return The added shopping item.
      */
-    fun createItem(listId: String, newShoppingItem: NewShoppingItem): ShoppingItem
+    fun createItem(listId: String, newShoppingItem: NewShoppingItem, category: String): ShoppingItem
 
     /**
      * Creates a new shopping list.
