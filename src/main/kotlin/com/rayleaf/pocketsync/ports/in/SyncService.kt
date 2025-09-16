@@ -37,6 +37,14 @@ interface SyncService {
     fun getShoppingLists(name: String): Collection<ShoppingList>
 
     /**
+     * Checks if a shopping list exists by its ID or name.
+     *
+     * @param idOrName The ID or name of the shopping list to check.
+     * @return True if the shopping list exists, false otherwise.
+     */
+    fun doesShoppingListExist(idOrName: String): Boolean
+
+    /**
      * Deletes a shopping list by its ID.
      *
      * @param id The ID of the shopping list to delete.

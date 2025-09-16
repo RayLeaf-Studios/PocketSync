@@ -41,6 +41,13 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         return shoppingRepository.getListsByName(name)
     }
 
+    override fun doesShoppingListExist(idOrName: String): Boolean {
+        val isNameTaken = shoppingRepository.isListNameTaken(idOrName)
+        val doesIdExist = shoppingRepository.doesListExistById(idOrName)
+
+        return isNameTaken || doesIdExist
+    }
+
     override fun deleteShoppingList(id: String) {
         shoppingRepository.deleteList(id)
     }

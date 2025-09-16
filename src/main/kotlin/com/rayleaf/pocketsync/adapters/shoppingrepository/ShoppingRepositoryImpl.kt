@@ -21,7 +21,6 @@ import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.util.logging.*
 import kotlinx.coroutines.runBlocking
-import org.bson.BsonObjectId
 import org.bson.types.ObjectId
 import org.koin.core.annotation.Single
 
@@ -101,7 +100,7 @@ class ShoppingRepositoryImpl : ShoppingRepository {
                 throw CommonBadRequestException()
             }
 
-            return@runBlocking getEntity(insertResult.insertedId!!.asObjectId()).toCore()
+            return@runBlocking getEntity(insertResult.insertedId!!.toString()).toCore()
         }
 
     override fun getListsByName(name: String): Collection<ShoppingList> =
@@ -132,6 +131,17 @@ class ShoppingRepositoryImpl : ShoppingRepository {
             return@runBlocking result != null
         }
 
+    override fun doesListExistById(id: String): Boolean =
+        runBlocking {
+            try {
+                getEntity(id)
+
+                return@runBlocking true
+            } catch (_: CommonNotFoundException) {
+                return@runBlocking false
+            }
+        }
+
     override fun deleteList(id: String) =
         runBlocking {
             try {
@@ -149,15 +159,15 @@ class ShoppingRepositoryImpl : ShoppingRepository {
             }
         }
 
-    private fun getEntity(id: BsonObjectId): ShoppingListEntity =
+    private fun getEntity(id: String): ShoppingListEntity =
         runBlocking {
             val entity =
                 shoppingListCollection
-                    .find<ShoppingListEntity>(eq("_id", id.value))
+                    .find<ShoppingListEntity>(eq("_id", id))
                     .limit(1)
                     .firstOrNull()
                     ?: run {
-                        log.error("No shopping list found with id: ${id.value}")
+                        log.error("No shopping list found with id: $id")
                         throw CommonNotFoundException()
                     }
 

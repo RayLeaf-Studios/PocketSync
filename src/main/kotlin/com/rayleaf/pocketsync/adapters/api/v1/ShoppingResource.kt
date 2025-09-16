@@ -36,6 +36,23 @@ fun Route.shoppingList() {
         }
 
         /**
+         * Check if a shopping list exists by ID.
+         */
+        head("/{idOrName}") {
+            val idOrName = call.parameters["idOrName"] ?: return@head call.respond(
+                HttpStatusCode.BadRequest
+            )
+
+            syncService.doesShoppingListExist(idOrName)
+            call.respond(
+                when (syncService.doesShoppingListExist(idOrName)) {
+                    true -> HttpStatusCode.OK
+                    else -> HttpStatusCode.NotFound
+                }
+            )
+        }
+
+        /**
          * Add a new shopping list.
          */
         post {

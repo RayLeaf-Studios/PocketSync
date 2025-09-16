@@ -45,6 +45,14 @@ interface ShoppingRepository {
     fun isListNameTaken(name: String): Boolean
 
     /**
+     * Checks if a shopping list exists by its ID.
+     *
+     * @param id The ID of the shopping list to check.
+     * @return True if the shopping list exists, false otherwise.
+     */
+    fun doesListExistById(id: String): Boolean
+
+    /**
      * Deletes a shopping list by its ID.
      *
      * @param id The ID of the shopping list to delete.
