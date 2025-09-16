@@ -100,7 +100,7 @@ class ShoppingRepositoryImpl : ShoppingRepository {
                 throw CommonBadRequestException()
             }
 
-            return@runBlocking getEntity(insertResult.insertedId!!.toString()).toCore()
+            return@runBlocking getEntity(insertResult.insertedId!!.asObjectId().value.toHexString()).toCore()
         }
 
     override fun getListsByName(name: String): Collection<ShoppingList> =
@@ -163,7 +163,7 @@ class ShoppingRepositoryImpl : ShoppingRepository {
         runBlocking {
             val entity =
                 shoppingListCollection
-                    .find<ShoppingListEntity>(eq("_id", id))
+                    .find<ShoppingListEntity>(eq("_id", ObjectId(id)))
                     .limit(1)
                     .firstOrNull()
                     ?: run {
