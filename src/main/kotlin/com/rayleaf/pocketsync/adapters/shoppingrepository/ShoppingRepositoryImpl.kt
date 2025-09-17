@@ -161,15 +161,15 @@ class ShoppingRepositoryImpl : ShoppingRepository {
 
     private fun getEntity(id: String): ShoppingListEntity =
         runBlocking {
-            val entity =
-                shoppingListCollection
-                    .find<ShoppingListEntity>(eq("_id", ObjectId(id)))
-                    .limit(1)
-                    .firstOrNull()
-                    ?: run {
-                        log.error("No shopping list found with id: $id")
-                        throw CommonNotFoundException()
-                    }
+            val entity = shoppingListCollection
+                .find<ShoppingListEntity>(eq("_id", ObjectId(id)))
+                .limit(1)
+                .firstOrNull()
+
+            if (entity == null) {
+                log.error("No shopping list found with id: $id")
+                throw CommonNotFoundException()
+            }
 
             return@runBlocking entity
         }

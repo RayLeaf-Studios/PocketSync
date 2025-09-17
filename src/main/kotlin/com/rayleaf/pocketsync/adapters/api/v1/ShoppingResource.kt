@@ -43,7 +43,6 @@ fun Route.shoppingList() {
                 HttpStatusCode.BadRequest
             )
 
-            syncService.doesShoppingListExist(idOrName)
             call.respond(
                 when (syncService.doesShoppingListExist(idOrName)) {
                     true -> HttpStatusCode.OK
