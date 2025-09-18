@@ -58,4 +58,14 @@ interface ShoppingRepository {
      * @param id The ID of the shopping list to delete.
      */
     fun deleteList(id: String)
+
+    /**
+     * Legacy method for deleting a shopping item from a list.
+     * Disregards the hlc completely and identifies an item by its full content.
+     * Will be deprecated once live editing will be implemented.
+     *
+     * @param listId The ID of the shopping list.
+     * @param item The shopping item to be deleted.
+     */
+    fun deleteShoppingItemLegacy(listId: String, category: String, item: ShoppingItem)
 }

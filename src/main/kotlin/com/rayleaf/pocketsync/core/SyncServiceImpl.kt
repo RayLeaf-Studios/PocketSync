@@ -51,4 +51,8 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
     override fun deleteShoppingList(id: String) {
         shoppingRepository.deleteList(id)
     }
+
+    override fun deleteShoppingItemLegacy(listId: String, category: String, item: ShoppingItem) {
+        shoppingRepository.deleteShoppingItemLegacy(listId, category, item)
+    }
 }

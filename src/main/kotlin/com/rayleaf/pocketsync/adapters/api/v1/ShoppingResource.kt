@@ -2,11 +2,13 @@ package com.rayleaf.pocketsync.adapters.api.v1
 
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingItemMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingListMapper.toListDto
+import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingItemMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingItemMapper.toDto
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingItemDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingListDto
+import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingItemDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingListDto
 import com.rayleaf.pocketsync.ports.`in`.SyncService
 import io.ktor.http.*
@@ -89,6 +91,28 @@ fun Route.shoppingList() {
             )
 
             syncService.deleteShoppingList(id)
+            call.respond(HttpStatusCode.NoContent)
+        }
+
+
+        /**
+         * A soon-to-be legacy way to delete a shopping item from a list.
+         * Does not support or regard the given hlc timestamp in any way.
+         * Hlc support will be added in the second version of the API.
+         */
+        delete("/{id}/{category}/items") {
+            val id = call.parameters["id"] ?: return@delete call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping list ID is required"
+            )
+            val category = call.parameters["category"] ?: return@delete call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping category is required"
+            )
+
+            val item = call.receive<ShoppingItemDto>()
+
+            syncService.deleteShoppingItemLegacy(id, category, item.toCore())
             call.respond(HttpStatusCode.NoContent)
         }
     }

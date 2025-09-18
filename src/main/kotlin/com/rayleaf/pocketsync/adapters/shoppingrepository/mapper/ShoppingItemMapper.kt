@@ -1,6 +1,7 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository.mapper
 
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingItemEntity
+import com.rayleaf.pocketsync.adapters.shoppingrepository.model.SimpleShoppingItemEntity
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 
 /**
@@ -17,6 +18,18 @@ object ShoppingItemMapper {
         amount = amount,
         checked = checked,
         unit = unit
+    )
+
+    /**
+     * Mapper functions to convert [ShoppingItem] to [SimpleShoppingItemEntity].
+     * This is used for simple data transfers where CRDT fields are not required.
+     */
+    fun ShoppingItem.toSimpleEntity() = SimpleShoppingItemEntity(
+        name = name.value,
+        suggestedUnit = suggestedUnit.value,
+        amount = amount.value,
+        checked = checked.value,
+        unit = unit.value
     )
 
     /**

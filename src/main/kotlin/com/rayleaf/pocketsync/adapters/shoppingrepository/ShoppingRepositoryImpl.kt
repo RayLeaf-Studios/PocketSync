@@ -7,6 +7,7 @@ import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.MongoClient
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.NewShoppingItemMapper.toEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toCore
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toSimpleEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingCategoryEntity
@@ -21,6 +22,7 @@ import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.util.logging.*
 import kotlinx.coroutines.runBlocking
+import org.bson.Document
 import org.bson.types.ObjectId
 import org.koin.core.annotation.Single
 
@@ -74,10 +76,10 @@ class ShoppingRepositoryImpl : ShoppingRepository {
                 )
             } catch (_: IllegalArgumentException) {
                 log.error("Invalid ObjectId format for listId: $listId")
-                throw CommonBadRequestException("Invalid listId format")
+                throw CommonBadRequestException()
             } catch (e: MongoException) {
                 log.error("Failed to add item to shopping list: ${e.message}")
-                throw CommonInternalServerException("Failed to add item to shopping list")
+                throw CommonInternalServerException()
             }
 
             return@runBlocking itemEntity.toCore()
@@ -93,7 +95,7 @@ class ShoppingRepositoryImpl : ShoppingRepository {
                         if (insertedId != null) return@apply
 
                         log.error("Insert operation did not return an ID")
-                        throw CommonInternalServerException("Insert operation did not return an ID")
+                        throw CommonInternalServerException()
                     }
             } catch (e: MongoException) {
                 log.error("Failed to insert shopping list: ${e.message}")
@@ -152,10 +154,38 @@ class ShoppingRepositoryImpl : ShoppingRepository {
                 }
             } catch (_: IllegalArgumentException) {
                 log.error("Invalid ObjectId format for id: $id")
-                throw CommonBadRequestException("Invalid id format")
+                throw CommonBadRequestException()
             } catch (e: MongoException) {
                 log.error("Failed to delete shopping list: ${e.message}")
-                throw CommonInternalServerException("Failed to delete shopping list")
+                throw CommonInternalServerException()
+            }
+        }
+
+    override fun deleteShoppingItemLegacy(listId: String, category: String, item: ShoppingItem) =
+        runBlocking {
+            val itemEntity = item.toSimpleEntity()
+            val doc = Document("name.value", itemEntity.name)
+                .append("suggestedUnit.value", itemEntity.suggestedUnit)
+                .append("amount.value", itemEntity.amount)
+                .append("checked.value", itemEntity.checked)
+                .append("unit.value", itemEntity.unit)
+
+            val filter = and(
+                eq("_id", ObjectId(listId)),
+                eq("content.name", category),
+            )
+
+            try {
+                val deleteResult =
+                    shoppingListCollection.updateOne(filter, Updates.pull("content.$.items", doc))
+
+                if (deleteResult.modifiedCount == 0L) {
+                    log.warn("No matching shopping item found in list $listId under category $category")
+                    throw CommonNotFoundException()
+                }
+            } catch (e: MongoException) {
+                log.error("Failed to delete shopping item: ${e.message}")
+                throw CommonInternalServerException()
             }
         }
 
