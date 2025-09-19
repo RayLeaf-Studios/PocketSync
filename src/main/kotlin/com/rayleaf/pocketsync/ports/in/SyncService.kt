@@ -1,6 +1,5 @@
 package com.rayleaf.pocketsync.ports.`in`
 
-import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 
@@ -23,10 +22,10 @@ interface SyncService {
      * Adds a new shopping item to a list.
      *
      * @param listId The ID of the shopping list to add the item to.
-     * @param item The shopping item to be added.
+          * @param item The shopping item (of type ShoppingItem) to be added.
      * @return The added shopping item.
      */
-    fun addShoppingItem(listId: String, item: NewShoppingItem, category: String): ShoppingItem
+    fun addShoppingItem(listId: String, item: ShoppingItem, category: String): ShoppingItem
 
     /**
      * Retrieves a shopping list by its name.

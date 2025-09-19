@@ -1,8 +1,8 @@
-package com.rayleaf.pocketsync.adapters.api.v1.mapper
+package com.rayleaf.pocketsync.adapters.api.v2.mapper
 
-import com.rayleaf.pocketsync.adapters.api.v1.model.CrdtFieldDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingItemDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingItemDto
+import com.rayleaf.pocketsync.adapters.api.v2.model.CrdtFieldDto
+import com.rayleaf.pocketsync.adapters.api.v2.model.NewShoppingItemDto
+import com.rayleaf.pocketsync.adapters.api.v2.model.ShoppingItemDto
 import com.rayleaf.pocketsync.core.model.NewShoppingItem
 
 /**

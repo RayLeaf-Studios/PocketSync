@@ -6,22 +6,31 @@ import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingListDto
 import com.rayleaf.pocketsync.core.model.ShoppingList
 
 /**
- * Mapper for converting between [ShoppingListDto] and [ShoppingList].
+ * Mapper object for converting between [ShoppingList] and [ShoppingListDto].
  */
 object ShoppingListMapper {
 
     /**
-     * Mapper functions to convert [ShoppingListDto] to [ShoppingList].
+     * Converts a [ShoppingList] to a [ShoppingListDto].
+     *
+     * @receiver ShoppingList The shopping list to convert.
+     * @return ShoppingListDto The converted shopping list DTO.
      */
     fun ShoppingList.toDto() = ShoppingListDto(id, name, content.map { it.toDto() })
 
     /**
-     * Mapper functions to convert a collection of [ShoppingList] to a collection of [ShoppingListDto].
+     * Converts a collection of [ShoppingList] to a list of [ShoppingListDto].
+     *
+     * @receiver Collection<ShoppingList> The collection of shopping lists to convert.
+     * @return List<ShoppingListDto> The converted list of shopping list DTOs.
      */
     fun Collection<ShoppingList>.toDto() = map { it.toDto() }
 
     /**
-     * Mapper functions to convert [ShoppingList] to [ShoppingListDto].
+     * Converts a [ShoppingListDto] to a [ShoppingList].
+     *
+     * @receiver ShoppingListDto The shopping list DTO to convert.
+     * @return ShoppingList The converted shopping list.
      */
     fun ShoppingListDto.toCore() = ShoppingList(id, name, list.map { it.toCore() })
 }

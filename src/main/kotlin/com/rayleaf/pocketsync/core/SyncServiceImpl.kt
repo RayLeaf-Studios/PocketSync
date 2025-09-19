@@ -1,7 +1,6 @@
 package com.rayleaf.pocketsync.core
 
 import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
-import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.util.ValidationUtil.validateShoppingListName
@@ -31,7 +30,7 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         return shoppingRepository.createList(list)
     }
 
-    override fun addShoppingItem(listId: String, item: NewShoppingItem, category: String): ShoppingItem {
+    override fun addShoppingItem(listId: String, item: ShoppingItem, category: String): ShoppingItem {
         return shoppingRepository.createItem(listId, item, category)
     }
 

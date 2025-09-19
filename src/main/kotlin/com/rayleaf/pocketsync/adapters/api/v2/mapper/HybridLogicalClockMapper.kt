@@ -1,6 +1,6 @@
-package com.rayleaf.pocketsync.adapters.api.v1.mapper
+package com.rayleaf.pocketsync.adapters.api.v2.mapper
 
-import com.rayleaf.pocketsync.adapters.api.v1.model.HybridLogicalClockDto
+import com.rayleaf.pocketsync.adapters.api.v2.model.HybridLogicalClockDto
 import com.rayleaf.pocketsync.core.model.HybridLogicalClock
 
 /**

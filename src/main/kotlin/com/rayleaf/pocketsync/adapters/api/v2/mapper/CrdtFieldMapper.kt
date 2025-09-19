@@ -1,8 +1,8 @@
-package com.rayleaf.pocketsync.adapters.api.v1.mapper
+package com.rayleaf.pocketsync.adapters.api.v2.mapper
 
-import com.rayleaf.pocketsync.adapters.api.v1.mapper.HybridLogicalClockMapper.toCore
-import com.rayleaf.pocketsync.adapters.api.v1.mapper.HybridLogicalClockMapper.toDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.CrdtFieldDto
+import com.rayleaf.pocketsync.adapters.api.v2.mapper.HybridLogicalClockMapper.toCore
+import com.rayleaf.pocketsync.adapters.api.v2.mapper.HybridLogicalClockMapper.toDto
+import com.rayleaf.pocketsync.adapters.api.v2.model.CrdtFieldDto
 import com.rayleaf.pocketsync.core.model.CrdtField
 
 /**

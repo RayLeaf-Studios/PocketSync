@@ -1,34 +1,39 @@
 package com.rayleaf.pocketsync.adapters.api.v1.mapper
 
-import com.rayleaf.pocketsync.adapters.api.v1.mapper.CrdtFieldMapper.toCore
-import com.rayleaf.pocketsync.adapters.api.v1.mapper.CrdtFieldMapper.toDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingItemDto
+import com.rayleaf.pocketsync.core.model.CrdtField
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 
 /**
- * Mapper for converting between [ShoppingItemDto] and [ShoppingItem].
+ * Mapper object for converting between [ShoppingItem] and [ShoppingItemDto].
  */
 object ShoppingItemMapper {
 
     /**
-     * Mapper functions to convert [ShoppingItemDto] to [ShoppingItem].
+     * Converts a [ShoppingItemDto] to a [ShoppingItem].
+     *
+     * @receiver ShoppingItemDto The shopping item DTO to convert.
+     * @return ShoppingItem The converted shopping item.
      */
     fun ShoppingItemDto.toCore() = ShoppingItem(
-        name.toCore(),
-        suggestedUnit.toCore(),
-        amount.toCore(),
-        unit.toCore(),
-        checked.toCore()
+        name = CrdtField(name),
+        suggestedUnit = CrdtField(suggestedUnit),
+        amount = CrdtField(amount),
+        unit = CrdtField(unit),
+        checked = CrdtField(checked)
     )
 
     /**
-     * Mapper functions to convert [ShoppingItem] to [ShoppingItemDto].
+     * Converts a [ShoppingItem] to a [ShoppingItemDto].
+     *
+     * @receiver ShoppingItem The shopping item to convert.
+     * @return ShoppingItemDto The converted shopping item DTO.
      */
     fun ShoppingItem.toDto() = ShoppingItemDto(
-        name.toDto(),
-        suggestedUnit.toDto(),
-        amount.toDto(),
-        unit.toDto(),
-        checked.toDto()
+        name = name.value,
+        suggestedUnit = suggestedUnit.value,
+        amount = amount.value,
+        unit = unit.value,
+        checked = checked.value
     )
 }

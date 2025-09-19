@@ -4,18 +4,19 @@ import kotlinx.serialization.Serializable
 
 /**
  * Data Transfer Object for a shopping item.
+ * Will be replaced in v2, to support CRDTs.
  *
  * @property name The name of the shopping item.
- * @property suggestedUnit The suggested unit for the shopping item, nullable.
- * @property amount The amount of the shopping item, nullable.
- * @property unit The unit of measurement for the shopping item, nullable.
- * @property checked Indicates whether the shopping item is checked or not.
+ * @property suggestedUnit The suggested unit for the shopping item.
+ * @property amount The amount of the shopping item.
+ * @property unit The unit of the shopping item.
+ * @property checked Whether the shopping item is checked or not.
  */
 @Serializable
 data class ShoppingItemDto(
-    var name: CrdtFieldDto<String?>,
-    var suggestedUnit: CrdtFieldDto<String?>,
-    var amount: CrdtFieldDto<Float?>,
-    var unit: CrdtFieldDto<String?>,
-    var checked: CrdtFieldDto<Boolean>,
+    val name: String?,
+    val suggestedUnit: String?,
+    val amount: Float?,
+    val unit: String?,
+    val checked: Boolean,
 )

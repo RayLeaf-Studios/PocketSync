@@ -5,8 +5,8 @@ import com.mongodb.client.model.Filters.*
 import com.mongodb.client.model.Indexes
 import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.MongoClient
-import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.NewShoppingItemMapper.toEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toCore
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toSimpleEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toEntity
@@ -16,7 +16,6 @@ import com.rayleaf.pocketsync.common.errors.EnvVarError
 import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
 import com.rayleaf.pocketsync.common.exceptions.CommonInternalServerException
 import com.rayleaf.pocketsync.common.exceptions.CommonNotFoundException
-import com.rayleaf.pocketsync.core.model.NewShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
@@ -48,9 +47,9 @@ class ShoppingRepositoryImpl : ShoppingRepository {
         log.info("Connected to MongoDB at $dbUrl, using database '$dbName'")
     }
 
-    override fun createItem(listId: String, newShoppingItem: NewShoppingItem, category: String): ShoppingItem =
+    override fun createItem(listId: String, shoppingItem: ShoppingItem, category: String): ShoppingItem =
         runBlocking {
-            val itemEntity = newShoppingItem.toEntity()
+            val itemEntity = shoppingItem.toEntity()
 
             try {
                 val hasCat = shoppingListCollection.find(

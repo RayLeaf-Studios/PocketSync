@@ -1,8 +1,8 @@
-package com.rayleaf.pocketsync.adapters.api.v1.mapper
+package com.rayleaf.pocketsync.adapters.api.v2.mapper
 
-import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingItemMapper.toItem
-import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingCategoryDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingCategoryDto
+import com.rayleaf.pocketsync.adapters.api.v2.mapper.NewShoppingItemMapper.toItem
+import com.rayleaf.pocketsync.adapters.api.v2.model.NewShoppingCategoryDto
+import com.rayleaf.pocketsync.adapters.api.v2.model.ShoppingCategoryDto
 
 /**
  * Mapper for converting between [NewShoppingCategoryDto] and [ShoppingCategoryDto].

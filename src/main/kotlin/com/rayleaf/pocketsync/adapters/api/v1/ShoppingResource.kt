@@ -1,13 +1,9 @@
 package com.rayleaf.pocketsync.adapters.api.v1
 
-import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingItemMapper.toCore
-import com.rayleaf.pocketsync.adapters.api.v1.mapper.NewShoppingListMapper.toListDto
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingItemMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingItemMapper.toDto
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.api.v1.mapper.ShoppingListMapper.toDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingItemDto
-import com.rayleaf.pocketsync.adapters.api.v1.model.NewShoppingListDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingItemDto
 import com.rayleaf.pocketsync.adapters.api.v1.model.ShoppingListDto
 import com.rayleaf.pocketsync.ports.`in`.SyncService
@@ -57,9 +53,10 @@ fun Route.shoppingList() {
          * Add a new shopping list.
          */
         post {
-            val shoppingListDto = call.receive<NewShoppingListDto>().toListDto()
+            val shoppingListDto = call.receive<ShoppingListDto>()
 
             val shoppingList = syncService.addShoppingList(shoppingListDto.toCore())
+
             call.respond(HttpStatusCode.Created, shoppingList.toDto())
         }
 
@@ -75,7 +72,7 @@ fun Route.shoppingList() {
                 HttpStatusCode.BadRequest,
                 "Shopping category is required"
             )
-            val newShoppingItemDto = call.receive<NewShoppingItemDto>()
+            val newShoppingItemDto = call.receive<ShoppingItemDto>()
 
             val shoppingItem = syncService.addShoppingItem(id, newShoppingItemDto.toCore(), category)
             call.respond(HttpStatusCode.Created, shoppingItem.toDto())
@@ -93,7 +90,6 @@ fun Route.shoppingList() {
             syncService.deleteShoppingList(id)
             call.respond(HttpStatusCode.NoContent)
         }
-
 
         /**
          * A soon-to-be legacy way to delete a shopping item from a list.

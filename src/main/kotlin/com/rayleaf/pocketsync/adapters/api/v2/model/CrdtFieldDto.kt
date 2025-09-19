@@ -1,4 +1,4 @@
-package com.rayleaf.pocketsync.adapters.api.v1.model
+package com.rayleaf.pocketsync.adapters.api.v2.model
 
 import kotlinx.serialization.Serializable
 
