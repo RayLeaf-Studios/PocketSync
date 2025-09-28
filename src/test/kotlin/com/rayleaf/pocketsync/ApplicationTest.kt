@@ -1,8 +1,8 @@
 package com.rayleaf.pocketsync
 
-import io.ktor.client.request.get
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.testing.testApplication
+import io.ktor.client.request.*
+import io.ktor.http.*
+import io.ktor.server.testing.*
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -13,8 +13,9 @@ class ApplicationTest {
         application {
             module()
         }
-        client.get("/").apply {
-            assertEquals(HttpStatusCode.Companion.OK, status)
+
+        client.get("/health").apply {
+            assertEquals(HttpStatusCode.OK, status)
         }
     }
 

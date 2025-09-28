@@ -7,13 +7,7 @@ import io.ktor.server.routing.*
  * Routing configuration for API version 1.
  */
 fun Route.routing() {
-    install(RequestValidation) {
-//        validate<String> { bodyText ->
-//            if (!bodyText.startsWith("Hello"))
-//                ValidationResult.Invalid("Body text should start with 'Hello'")
-//            else ValidationResult.Valid
-//        }
-    }
+    install(RequestValidation) { }
 
     route("/v1") {
         shoppingList()
