@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.sonarqube)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.plugin.serialization)
@@ -18,6 +19,13 @@ application {
 repositories {
     mavenCentral()
     maven { url = uri("https://jitpack.io") }
+}
+
+sonar {
+    properties {
+        property("sonar.projectKey", "PocketSync")
+        property("sonar.projectName", "PocketSync")
+    }
 }
 
 dependencies {
