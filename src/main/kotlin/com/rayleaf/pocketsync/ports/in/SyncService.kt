@@ -36,6 +36,14 @@ interface SyncService {
     fun getShoppingLists(name: String): Collection<ShoppingList>
 
     /**
+     * Retrieves a shopping list by its ID.
+     *
+     * @param id The ID of the shopping list to retrieve.
+     * @return The shopping list associated with the given ID.
+     */
+    fun getShoppingList(id: String): ShoppingList
+
+    /**
      * Checks if a shopping list exists by its ID or name.
      *
      * @param idOrName The ID or name of the shopping list to check.
@@ -51,12 +59,11 @@ interface SyncService {
     fun deleteShoppingList(id: String)
 
     /**
-     * Legacy method for deleting a shopping item from a list.
+     * Deletes a shopping item from a list.
      * Disregards the hlc completely and identifies an item by its full content.
-     * Will be deprecated once live editing will be implemented.
      *
      * @param listId The ID of the shopping list.
      * @param item The shopping item to be deleted.
      */
-    fun deleteShoppingItemLegacy(listId: String, category: String, item: ShoppingItem)
+    fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem)
 }

@@ -1,6 +1,7 @@
 package com.rayleaf.pocketsync.core
 
 import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
+import com.rayleaf.pocketsync.common.exceptions.CommonNotFoundException
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.util.ValidationUtil.validateShoppingListName
@@ -13,7 +14,6 @@ val log = KtorSimpleLogger(SyncServiceImpl::class.java.packageName)
 
 /**
  * Implementation of the SyncService interface for managing shopping lists.
- *
  * @property shoppingRepository The repository for accessing and managing shopping lists.
  */
 @Single(binds = [SyncService::class])
@@ -37,7 +37,18 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
     override fun getShoppingLists(name: String): Collection<ShoppingList> {
         validateShoppingListName(name)
 
-        return shoppingRepository.getListsByName(name)
+        val lists = shoppingRepository.getAllLists()
+        val regex = "^${Regex.escape(name)}$".toRegex(RegexOption.IGNORE_CASE)
+        val matchingLists = lists.filter { it.name.contains(regex) }
+
+        return matchingLists
+    }
+
+    override fun getShoppingList(id: String): ShoppingList {
+        val lists = shoppingRepository.getAllLists()
+        val listById = lists.find { it.id == id }
+
+        return listById ?: throw CommonNotFoundException("Shopping list with ID '$id' not found")
     }
 
     override fun doesShoppingListExist(idOrName: String): Boolean {
@@ -51,7 +62,11 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         shoppingRepository.deleteList(id)
     }
 
-    override fun deleteShoppingItemLegacy(listId: String, category: String, item: ShoppingItem) {
-        shoppingRepository.deleteShoppingItemLegacy(listId, category, item)
+    override fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem) {
+        shoppingRepository.deleteShoppingItem(listId, category, item)
+
+        val list = getShoppingList(listId)
+        list.content.filter { it.items.isEmpty() }
+            .forEach { shoppingRepository.deleteCategory(listId, it.name) }
     }
 }

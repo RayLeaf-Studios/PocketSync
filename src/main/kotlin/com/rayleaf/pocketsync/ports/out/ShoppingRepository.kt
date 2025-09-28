@@ -27,13 +27,11 @@ interface ShoppingRepository {
     fun createList(list: ShoppingList): ShoppingList
 
     /**
-     * Retrieves shopping lists by their name.
-     * The first 10 lists that contain the given name will be returned.
+     * Retrieves all shopping lists.
      *
-     * @param name The name of the shopping lists to retrieve.
-     * @return A collection of shopping lists that match the given name.
+     * @return A collection of all shopping lists.
      */
-    fun getListsByName(name: String): Collection<ShoppingList>
+    fun getAllLists(): Collection<ShoppingList>
 
     /**
      * Checks if a shopping list name is already taken.
@@ -59,12 +57,19 @@ interface ShoppingRepository {
     fun deleteList(id: String)
 
     /**
-     * Legacy method for deleting a shopping item from a list.
+     * Deletes a shopping item from a list.
      * Disregards the hlc completely and identifies an item by its full content.
-     * Will be deprecated once live editing will be implemented.
      *
      * @param listId The ID of the shopping list.
      * @param item The shopping item to be deleted.
      */
-    fun deleteShoppingItemLegacy(listId: String, category: String, item: ShoppingItem)
+    fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem)
+
+    /**
+     * Deletes a category from a shopping list.
+     *
+     * @param listId The ID of the shopping list.
+     * @param name The name of the category to be deleted.
+     */
+    fun deleteCategory(listId: String, name: String)
 }

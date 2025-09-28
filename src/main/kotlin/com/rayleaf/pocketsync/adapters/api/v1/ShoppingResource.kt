@@ -22,15 +22,29 @@ fun Route.shoppingList() {
     route("/shopping-lists") {
 
         /**
-         * Get a shopping list by name.
+         * Get a shopping list by name. Uses a query parameter "name".
          */
-        get("/{name}") {
-            val name = call.parameters["name"] ?: return@get call.respond(
+        get {
+            val name = call.queryParameters["name"] ?: return@get call.respond(
                 HttpStatusCode.BadRequest,
                 "Shopping list name is required"
             )
 
             call.respond<Collection<ShoppingListDto>>(syncService.getShoppingLists(name).toDto())
+        }
+
+        /**
+         * Get a shopping list by ID.
+         */
+        get("/{id}") {
+            val id = call.parameters["id"] ?: return@get call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping list ID is required"
+            )
+
+            val shoppingList = syncService.getShoppingList(id)
+
+            call.respond(shoppingList.toDto())
         }
 
         /**
@@ -92,7 +106,7 @@ fun Route.shoppingList() {
         }
 
         /**
-         * A soon-to-be legacy way to delete a shopping item from a list.
+         * Delete a shopping item from a list.
          * Does not support or regard the given hlc timestamp in any way.
          * Hlc support will be added in the second version of the API.
          */
@@ -108,7 +122,7 @@ fun Route.shoppingList() {
 
             val item = call.receive<ShoppingItemDto>()
 
-            syncService.deleteShoppingItemLegacy(id, category, item.toCore())
+            syncService.deleteShoppingItem(id, category, item.toCore())
             call.respond(HttpStatusCode.NoContent)
         }
     }
