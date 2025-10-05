@@ -72,4 +72,20 @@ interface ShoppingRepository {
      * @param name The name of the category to be deleted.
      */
     fun deleteCategory(listId: String, name: String)
+
+    /**
+     * Updates a shopping item in a list.
+     *
+     * @param listId The ID of the shopping list.
+     * @param category The category of the shopping item.
+     * @param oldItem The old shopping item to be updated.
+     * @param newItem The new shopping item with updated details.
+     * @return The updated shopping item.
+     */
+    fun updateShoppingItem(
+        listId: String,
+        category: String,
+        oldItem: ShoppingItem,
+        newItem: ShoppingItem,
+    ): ShoppingItem
 }

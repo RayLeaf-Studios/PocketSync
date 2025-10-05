@@ -195,6 +195,47 @@ class ShoppingRepositoryImpl : ShoppingRepository {
         }
     }
 
+    override fun updateShoppingItem(
+        listId: String,
+        category: String,
+        oldItem: ShoppingItem,
+        newItem: ShoppingItem,
+    ): ShoppingItem {
+        val oldItemEntity = oldItem.toSimpleEntity()
+        val newItemEntity = newItem.toEntity()
+
+        val filter = and(
+            eq("_id", ObjectId(listId)),
+            eq("content.name", category)
+        )
+
+        val arrayFilter = and(
+            eq("elem.name.value", oldItemEntity.name),
+            eq("elem.suggestedUnit.value", oldItemEntity.suggestedUnit),
+            eq("elem.amount.value", oldItemEntity.amount),
+            eq("elem.checked.value", oldItemEntity.checked),
+            eq("elem.unit.value", oldItemEntity.unit)
+        )
+
+        try {
+            val updateResult = shoppingListCollection.updateOne(
+                filter,
+                Updates.set("content.$.items.$[elem]", newItemEntity),
+                com.mongodb.client.model.UpdateOptions().arrayFilters(listOf(arrayFilter))
+            )
+
+            if (updateResult.modifiedCount == 0L) {
+                log.warn("No matching shopping item found in list $listId under category $category")
+                throw CommonNotFoundException()
+            }
+        } catch (e: MongoException) {
+            log.error("Failed to update shopping item: $e")
+            throw CommonInternalServerException()
+        }
+
+        return newItem
+    }
+
     private fun getEntity(id: String): ShoppingListEntity {
         val entity = shoppingListCollection
             .find<ShoppingListEntity>(eq("_id", ObjectId(id)))

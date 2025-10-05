@@ -22,7 +22,7 @@ interface SyncService {
      * Adds a new shopping item to a list.
      *
      * @param listId The ID of the shopping list to add the item to.
-          * @param item The shopping item (of type ShoppingItem) to be added.
+     * @param item The shopping item (of type ShoppingItem) to be added.
      * @return The added shopping item.
      */
     fun addShoppingItem(listId: String, item: ShoppingItem, category: String): ShoppingItem
@@ -66,4 +66,16 @@ interface SyncService {
      * @param item The shopping item to be deleted.
      */
     fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem)
+
+    /**
+     * Updates a shopping item in a list.
+     * Disregards the hlc completely and identifies an item by its full content.
+     *
+     * @param listId The ID of the shopping list.
+     * @param category The category of the shopping item.
+     * @param oldItem The old shopping item to be updated.
+     * @param newItem The new shopping item to replace the old one.
+     * @return The updated shopping item.
+     */
+    fun updateShoppingItem(listId: String, category: String, oldItem: ShoppingItem, newItem: ShoppingItem): ShoppingItem
 }

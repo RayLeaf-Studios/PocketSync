@@ -69,4 +69,20 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         list.content.filter { it.items.isEmpty() }
             .forEach { shoppingRepository.deleteCategory(listId, it.name) }
     }
+
+    override fun updateShoppingItem(
+        listId: String,
+        category: String,
+        oldItem: ShoppingItem,
+        newItem: ShoppingItem,
+    ): ShoppingItem {
+        val list = getShoppingList(listId)
+        val categoryObj = list.content.find { it.name == category }
+            ?: throw CommonBadRequestException("Category '$category' not found in list '${list.name}'")
+
+        if (categoryObj.items.any { it == oldItem })
+            throw CommonBadRequestException("Item '$oldItem' not found in list '${list.name}'")
+
+        return shoppingRepository.updateShoppingItem(listId, category, oldItem, newItem)
+    }
 }
