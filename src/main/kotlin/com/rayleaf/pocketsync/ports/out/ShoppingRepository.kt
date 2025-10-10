@@ -1,5 +1,7 @@
 package com.rayleaf.pocketsync.ports.out
 
+import com.rayleaf.pocketsync.core.model.NewShoppingItem
+import com.rayleaf.pocketsync.core.model.NewShoppingList
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 
@@ -14,9 +16,10 @@ interface ShoppingRepository {
      *
      * @param listId The ID of the shopping list to add the item to.
      * @param shoppingItem The shopping item to be added.
+     * @param category The category of the shopping item.
      * @return The added shopping item.
      */
-    fun createItem(listId: String, shoppingItem: ShoppingItem, category: String): ShoppingItem
+    fun createItem(listId: String, shoppingItem: NewShoppingItem, category: String): ShoppingItem
 
     /**
      * Creates a new shopping list.
@@ -24,7 +27,7 @@ interface ShoppingRepository {
      * @param list The shopping list to be created.
      * @return The created shopping list.
      */
-    fun createList(list: ShoppingList): ShoppingList
+    fun createList(list: NewShoppingList): ShoppingList
 
     /**
      * Retrieves all shopping lists.

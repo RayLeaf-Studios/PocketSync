@@ -2,6 +2,8 @@ package com.rayleaf.pocketsync.core
 
 import com.rayleaf.pocketsync.common.exceptions.CommonBadRequestException
 import com.rayleaf.pocketsync.common.exceptions.CommonNotFoundException
+import com.rayleaf.pocketsync.core.model.NewShoppingItem
+import com.rayleaf.pocketsync.core.model.NewShoppingList
 import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.util.ValidationUtil.validateShoppingListName
@@ -10,7 +12,7 @@ import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.util.logging.*
 import org.koin.core.annotation.Single
 
-val log = KtorSimpleLogger(SyncServiceImpl::class.java.packageName)
+val log = KtorSimpleLogger(SyncServiceImpl::class.java.canonicalName)
 
 /**
  * Implementation of the SyncService interface for managing shopping lists.
@@ -19,7 +21,7 @@ val log = KtorSimpleLogger(SyncServiceImpl::class.java.packageName)
 @Single(binds = [SyncService::class])
 class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : SyncService {
 
-    override fun addShoppingList(list: ShoppingList): ShoppingList {
+    override fun addShoppingList(list: NewShoppingList): ShoppingList {
         validateShoppingListName(list.name)
 
         if (shoppingRepository.isListNameTaken(list.name)) {
@@ -30,7 +32,7 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         return shoppingRepository.createList(list)
     }
 
-    override fun addShoppingItem(listId: String, item: ShoppingItem, category: String): ShoppingItem {
+    override fun addShoppingItem(listId: String, item: NewShoppingItem, category: String): ShoppingItem {
         return shoppingRepository.createItem(listId, item, category)
     }
 

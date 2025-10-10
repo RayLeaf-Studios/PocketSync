@@ -16,6 +16,7 @@ object ShoppingItemMapper {
      * @return ShoppingItem The converted shopping item.
      */
     fun ShoppingItemDto.toCore() = ShoppingItem(
+        id = id,
         name = CrdtField(name),
         suggestedUnit = CrdtField(suggestedUnit),
         amount = CrdtField(amount),
@@ -30,6 +31,7 @@ object ShoppingItemMapper {
      * @return ShoppingItemDto The converted shopping item DTO.
      */
     fun ShoppingItem.toDto() = ShoppingItemDto(
+        id = id,
         name = name.value,
         suggestedUnit = suggestedUnit.value,
         amount = amount.value,

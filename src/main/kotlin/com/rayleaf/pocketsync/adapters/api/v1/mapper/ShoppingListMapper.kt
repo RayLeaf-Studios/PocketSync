@@ -32,5 +32,5 @@ object ShoppingListMapper {
      * @receiver ShoppingListDto The shopping list DTO to convert.
      * @return ShoppingList The converted shopping list.
      */
-    fun ShoppingListDto.toCore() = ShoppingList(id, name, list.map { it.toCore() })
+    fun ShoppingListDto.toCore() = ShoppingList(id, name, content.map { it.toCore() })
 }

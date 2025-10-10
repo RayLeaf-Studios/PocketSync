@@ -10,9 +10,9 @@ package com.rayleaf.pocketsync.core.model
  * @property checked Indicates whether the item is checked or not.
  */
 data class NewShoppingItem(
-    val name: String,
-    val suggestedUnit: String?,
-    val amount: Float?,
-    val unit: String?,
-    val checked: Boolean = false,
+    var name: String,
+    var suggestedUnit: String?,
+    var amount: Float?,
+    var unit: String?,
+    var checked: Boolean = false,
 )

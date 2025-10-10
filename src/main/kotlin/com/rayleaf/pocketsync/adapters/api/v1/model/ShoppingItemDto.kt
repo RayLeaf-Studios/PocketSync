@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
  * Data Transfer Object for a shopping item.
  * Will be replaced in v2, to support CRDTs.
  *
+ * @property id The unique identifier of the shopping item.
  * @property name The name of the shopping item.
  * @property suggestedUnit The suggested unit for the shopping item.
  * @property amount The amount of the shopping item.
@@ -14,7 +15,8 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class ShoppingItemDto(
-    val name: String?,
+    val id: String,
+    val name: String,
     val suggestedUnit: String?,
     val amount: Float?,
     val unit: String?,
