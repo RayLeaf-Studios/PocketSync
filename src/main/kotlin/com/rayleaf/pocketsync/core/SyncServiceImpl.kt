@@ -64,8 +64,8 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
         shoppingRepository.deleteList(id)
     }
 
-    override fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem) {
-        shoppingRepository.deleteShoppingItem(listId, category, item)
+    override fun deleteShoppingItem(listId: String, category: String, itemId: String) {
+        shoppingRepository.deleteShoppingItem(listId, category, itemId)
 
         val list = getShoppingList(listId)
         list.content.filter { it.items.isEmpty() }
@@ -75,16 +75,17 @@ class SyncServiceImpl(private val shoppingRepository: ShoppingRepository) : Sync
     override fun updateShoppingItem(
         listId: String,
         category: String,
-        oldItem: ShoppingItem,
+        oldItemId: String,
         newItem: ShoppingItem,
     ): ShoppingItem {
         val list = getShoppingList(listId)
         val categoryObj = list.content.find { it.name == category }
             ?: throw CommonBadRequestException("Category '$category' not found in list '${list.name}'")
 
-        if (categoryObj.items.any { it == oldItem })
-            throw CommonBadRequestException("Item '$oldItem' not found in list '${list.name}'")
+        if (!categoryObj.items.any { it.id == oldItemId })
+            throw CommonBadRequestException("Item '$oldItemId' not found in list '${list.name}'")
 
-        return shoppingRepository.updateShoppingItem(listId, category, oldItem, newItem)
+        newItem.id = oldItemId
+        return shoppingRepository.updateShoppingItem(listId, category, oldItemId, newItem)
     }
 }

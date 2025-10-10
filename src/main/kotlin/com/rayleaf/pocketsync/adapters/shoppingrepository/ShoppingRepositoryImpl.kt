@@ -4,13 +4,13 @@ import com.mongodb.MongoException
 import com.mongodb.client.model.Filters.and
 import com.mongodb.client.model.Filters.eq
 import com.mongodb.client.model.Indexes
+import com.mongodb.client.model.UpdateOptions
 import com.mongodb.client.model.Updates
 import com.mongodb.kotlin.client.MongoClient
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.NewShoppingItemMapper.toEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.NewShoppingListMapper.toEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toEntity
-import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toSimpleEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingListMapper.toCore
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingCategoryEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingListEntity
@@ -152,13 +152,8 @@ class ShoppingRepositoryImpl : ShoppingRepository {
         }
     }
 
-    override fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem) {
-        val itemEntity = item.toSimpleEntity()
-        val doc = Document("name.value", itemEntity.name)
-            .append("suggestedUnit.value", itemEntity.suggestedUnit)
-            .append("amount.value", itemEntity.amount)
-            .append("checked.value", itemEntity.checked)
-            .append("unit.value", itemEntity.unit)
+    override fun deleteShoppingItem(listId: String, category: String, itemId: String) {
+        val doc = Document("_id", ObjectId(itemId))
 
         val filter = and(
             eq("_id", ObjectId(listId)),
@@ -166,8 +161,7 @@ class ShoppingRepositoryImpl : ShoppingRepository {
         )
 
         try {
-            val deleteResult =
-                shoppingListCollection.updateOne(filter, Updates.pull("content.$.items", doc))
+            val deleteResult = shoppingListCollection.updateOne(filter, Updates.pull("content.$.items", doc))
 
             // If modifiedCount is not 0, an item was deleted successfully
             if (deleteResult.modifiedCount != 0L) return
@@ -201,10 +195,9 @@ class ShoppingRepositoryImpl : ShoppingRepository {
     override fun updateShoppingItem(
         listId: String,
         category: String,
-        oldItem: ShoppingItem,
+        oldItemId: String,
         newItem: ShoppingItem,
     ): ShoppingItem {
-        val oldItemEntity = oldItem.toSimpleEntity()
         val newItemEntity = newItem.toEntity()
 
         val filter = and(
@@ -212,19 +205,13 @@ class ShoppingRepositoryImpl : ShoppingRepository {
             eq("content.name", category)
         )
 
-        val arrayFilter = and(
-            eq("elem.name.value", oldItemEntity.name),
-            eq("elem.suggestedUnit.value", oldItemEntity.suggestedUnit),
-            eq("elem.amount.value", oldItemEntity.amount),
-            eq("elem.checked.value", oldItemEntity.checked),
-            eq("elem.unit.value", oldItemEntity.unit)
-        )
+        val arrayFilter = eq("item._id", ObjectId(oldItemId))
 
         try {
             val updateResult = shoppingListCollection.updateOne(
                 filter,
-                Updates.set("content.$.items.$[elem]", newItemEntity),
-                com.mongodb.client.model.UpdateOptions().arrayFilters(listOf(arrayFilter))
+                Updates.set("content.$.items.$[item]", newItemEntity),
+                UpdateOptions().arrayFilters(listOf(arrayFilter))
             )
 
             if (updateResult.modifiedCount == 0L) {

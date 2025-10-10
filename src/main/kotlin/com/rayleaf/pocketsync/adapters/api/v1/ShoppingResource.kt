@@ -98,7 +98,7 @@ fun Route.shoppingList() {
         /**
          * Update a shopping item in a list.
          */
-        put("/{id}/{category}/items") {
+        put("/{id}/{category}/items/{itemId}") {
             val id = call.parameters["id"] ?: return@put call.respond(
                 HttpStatusCode.BadRequest,
                 "Shopping list ID is required"
@@ -107,14 +107,13 @@ fun Route.shoppingList() {
                 HttpStatusCode.BadRequest,
                 "Shopping category is required"
             )
-            val shoppingItems = call.receive<Pair<ShoppingItemDto, ShoppingItemDto>>()
-
-            val updatedItem = syncService.updateShoppingItem(
-                id,
-                category,
-                shoppingItems.first.toCore(),
-                shoppingItems.second.toCore()
+            val itemId = call.parameters["itemId"] ?: return@put call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping item ID is required"
             )
+            val shoppingItems = call.receive<ShoppingItemDto>()
+
+            val updatedItem = syncService.updateShoppingItem(id, category, itemId, shoppingItems.toCore())
 
             return@put call.respond(updatedItem.toDto())
         }
@@ -137,7 +136,7 @@ fun Route.shoppingList() {
          * Does not support or regard the given hlc timestamp in any way.
          * Hlc support will be added in the second version of the API.
          */
-        delete("/{id}/{category}/items") {
+        delete("/{id}/{category}/items/{itemId}") {
             val id = call.parameters["id"] ?: return@delete call.respond(
                 HttpStatusCode.BadRequest,
                 "Shopping list ID is required"
@@ -146,10 +145,12 @@ fun Route.shoppingList() {
                 HttpStatusCode.BadRequest,
                 "Shopping category is required"
             )
+            val itemId = call.parameters["itemId"] ?: return@delete call.respond(
+                HttpStatusCode.BadRequest,
+                "Shopping item ID is required"
+            )
 
-            val item = call.receive<ShoppingItemDto>()
-
-            syncService.deleteShoppingItem(id, category, item.toCore())
+            syncService.deleteShoppingItem(id, category, itemId)
             call.respond(HttpStatusCode.NoContent)
         }
     }

@@ -64,9 +64,9 @@ interface ShoppingRepository {
      * Disregards the hlc completely and identifies an item by its full content.
      *
      * @param listId The ID of the shopping list.
-     * @param item The shopping item to be deleted.
+     * @param itemId The ID of the shopping item to be deleted.
      */
-    fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem)
+    fun deleteShoppingItem(listId: String, category: String, itemId: String)
 
     /**
      * Deletes a category from a shopping list.
@@ -81,14 +81,14 @@ interface ShoppingRepository {
      *
      * @param listId The ID of the shopping list.
      * @param category The category of the shopping item.
-     * @param oldItem The old shopping item to be updated.
+     * @param oldItemId The id of the old shopping item to be updated.
      * @param newItem The new shopping item with updated details.
      * @return The updated shopping item.
      */
     fun updateShoppingItem(
         listId: String,
         category: String,
-        oldItem: ShoppingItem,
+        oldItemId: String,
         newItem: ShoppingItem,
     ): ShoppingItem
 }

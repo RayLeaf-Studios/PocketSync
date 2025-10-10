@@ -65,9 +65,9 @@ interface SyncService {
      * Disregards the hlc completely and identifies an item by its full content.
      *
      * @param listId The ID of the shopping list.
-     * @param item The shopping item to be deleted.
+     * @param itemId The ID of the shopping item to be deleted.
      */
-    fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem)
+    fun deleteShoppingItem(listId: String, category: String, itemId: String)
 
     /**
      * Updates a shopping item in a list.
@@ -75,9 +75,9 @@ interface SyncService {
      *
      * @param listId The ID of the shopping list.
      * @param category The category of the shopping item.
-     * @param oldItem The old shopping item to be updated.
+     * @param oldItemId The ID of the old shopping item to be replaced.
      * @param newItem The new shopping item to replace the old one.
      * @return The updated shopping item.
      */
-    fun updateShoppingItem(listId: String, category: String, oldItem: ShoppingItem, newItem: ShoppingItem): ShoppingItem
+    fun updateShoppingItem(listId: String, category: String, oldItemId: String, newItem: ShoppingItem): ShoppingItem
 }
