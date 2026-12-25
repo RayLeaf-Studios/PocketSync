@@ -253,8 +253,9 @@ Decisions to make explicit:
 Protocol: one call does push and pull.
 `POST /api/v2/lists/{id}/sync` with `{ since, items, name?, categoryOrder? }` returns
 `{ cursor, items changed after since, name, categoryOrder, serverTime }`. Sending the same request
-twice changes nothing. The WebSocket plugin that is already installed can later carry a "list
-changed, sync now" hint; correctness does not depend on it.
+twice changes nothing. A "list changed, sync now" hint can be
+added later (see [Live changes](#live-changes-server-sent-events-or-websockets)); correctness does not
+depend on it.
 
 Server storage: one MongoDB document per list, `items` as an object keyed by item id, plus a
 `version` number. A sync reads the document, merges in Kotlin, and writes it back only if `version`
@@ -366,7 +367,39 @@ Suggested order:
 4. **Client.** Item ids, the separate sync store, stamping on write, in-place edits, merge on pull
    instead of overwrite, a join flow, no lock.
 5. **Tombstone retention** and the full-resync path.
-6. **Optional:** WebSocket change hints; category order as a synced field.
+6. **Optional:** change hints; category order as a synced field.
+
+## Live changes: server-sent events or WebSockets
+
+To show a change on other devices at once, the server has to reach a device without being asked. Both
+server-sent events (SSE) and WebSockets can do that.
+
+What has to be sent is small. A device's own changes already have a way to the server: `POST …/sync`
+merges, may be repeated and reports conflicts and clock errors. What is missing is the other direction, and
+there one message is enough: "the list is at version 7 now". The device then syncs as always.
+
+| | SSE | WebSockets |
+|---|---|---|
+| Direction | Server to device, which is the missing one | Both; the second would be unused, or duplicate `sync` with its own framing, retries and error codes |
+| Access token | The same `Authorization` header and the same check as every request | Browsers cannot set headers for a WebSocket, so the token would have to go into the address, where it is logged, or into a first message with a check of its own |
+| PocketPlan | An ordinary `GET` read line by line; works with the `HttpURLConnection` it uses | Needs a WebSocket library |
+| Proxies | Ordinary HTTP; buffering must be off, which a header does for nginx | The connection upgrade has to be configured |
+| Errors | HTTP status codes, so an unknown list is a `404` | Close codes, after the connection was accepted |
+| Connections per browser | At most 6 per server over HTTP/1.1, no practical limit over HTTP/2 | A separate, much higher limit |
+| Delay of a change | One request more than a pushed change, because the device fetches it | The same with hints; one request less if the change itself is pushed |
+
+**Decision: SSE.** It adds the missing direction and leaves everything else as it is. The connection limit
+is its one real drawback; the web UI therefore only listens while its page is visible.
+
+The events carry the version and not the change, although SSE could transport it. This way there is one
+path by which state reaches a device, and a lost, repeated or late event cannot make it wrong.
+
+WebSockets would be the better choice for something that is sent often in both directions and not worth
+keeping, such as showing who is typing. If that is wanted one day, it can be added next to the events.
+
+**Limit:** the events are passed on within one server process. Several instances sharing a database would
+need MongoDB change streams, which require a replica set, or a message broker behind the `ListEvents` port.
+Until then, devices on another instance see a change with their next regular sync.
 
 ## Appendix: raw output
 

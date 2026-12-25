@@ -1,6 +1,7 @@
 package com.rayleaf.pocketsync.plugins
 
 import com.rayleaf.pocketsync.core.SyncSettings
+import com.rayleaf.pocketsync.ports.out.ShareCodeRepository
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.server.application.*
 import org.koin.core.annotation.ComponentScan
@@ -41,4 +42,5 @@ fun Application.configureFrameworks(vararg overrides: Module) {
 
     // Set up the storage now, so that a missing or wrong database setting stops the server at startup.
     get<ShoppingRepository>()
+    get<ShareCodeRepository>()
 }

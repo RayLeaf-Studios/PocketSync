@@ -8,5 +8,6 @@ import io.ktor.server.routing.*
 fun Route.routing() {
     route("/v2") {
         shoppingList()
+        shareCode()
     }
 }

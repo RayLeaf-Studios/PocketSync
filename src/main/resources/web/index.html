@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>PocketSync</title>
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/app.css">
+    <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<noscript>PocketSync needs JavaScript to show your shopping lists.</noscript>
+
+<div id="app" hidden>
+    <aside id="sidebar">
+        <h1><a href="#/">PocketSync</a></h1>
+        <nav aria-label="Shopping lists">
+            <ul id="lists"></ul>
+        </nav>
+        <div class="sidebar-actions">
+            <button type="button" id="new-list" class="primary">New list</button>
+            <button type="button" id="join-list">Join shared list</button>
+        </div>
+        <footer>
+            <span id="server" role="status"></span>
+            <button type="button" id="token" class="link">Access token</button>
+            <a href="swagger">API docs</a>
+        </footer>
+    </aside>
+
+    <main id="home">
+        <h2>Your shopping lists, on every device</h2>
+        <p>Create a list here, or join one: ask for its share code or link and enter it under
+            “Join shared list”.</p>
+        <p class="muted">This browser remembers the lists you open. Changes made offline are sent once the
+            server can be reached again.</p>
+    </main>
+
+    <main id="list" hidden>
+        <header>
+            <a href="#/" class="back" aria-label="All lists">←</a>
+            <h2 id="list-name"></h2>
+            <span id="sync-state" role="status"></span>
+            <div class="list-actions">
+                <button type="button" id="share">Share</button>
+                <button type="button" id="rename">Rename</button>
+                <button type="button" id="uncheck-all">Uncheck all</button>
+                <button type="button" id="remove-checked">Remove checked</button>
+                <button type="button" id="delete-list" class="danger">Delete list</button>
+            </div>
+        </header>
+
+        <div id="gone" class="notice" hidden>
+            <p>This list was deleted on the server and is no longer shared. This browser still has its copy.</p>
+            <button type="button" id="reshare">Share it again</button>
+            <button type="button" id="forget">Remove it here</button>
+        </div>
+
+        <form id="add" autocomplete="off">
+            <label class="grow">Item
+                <input name="name" list="suggestions" maxlength="200" required>
+            </label>
+            <label class="short">Amount
+                <input name="amount" maxlength="32" value="1" inputmode="decimal">
+            </label>
+            <label class="short">Unit
+                <select name="unit"></select>
+            </label>
+            <label class="category">Category
+                <select name="category"></select>
+            </label>
+            <button class="primary">Add</button>
+        </form>
+        <datalist id="suggestions"></datalist>
+
+        <p id="empty" class="muted" hidden>Nothing on this list yet.</p>
+        <div id="items"></div>
+    </main>
+</div>
+
+<dialog id="text-dialog" aria-labelledby="text-title">
+    <form method="dialog">
+        <h2 id="text-title"></h2>
+        <p id="text-hint"></p>
+        <label><span id="text-label"></span>
+            <input name="text" autocomplete="off">
+        </label>
+        <p class="error" role="alert"></p>
+        <div class="buttons">
+            <button type="button" value="cancel">Cancel</button>
+            <button class="primary" value="ok"></button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="share-dialog" aria-labelledby="share-title">
+    <form method="dialog">
+        <h2 id="share-title">Share list</h2>
+        <p>Tell somebody the code, and they enter it under “Join shared list”. Or send them the link, which
+            opens in a browser and can be pasted into PocketPlan.</p>
+        <label>Share code
+            <span class="copy"><input name="code" class="share-code" readonly><button type="button" data-copy="code">Copy</button></span>
+        </label>
+        <p id="share-expiry" class="muted" role="status"></p>
+        <p class="error" role="alert"></p>
+        <label>Link
+            <span class="copy"><input name="link" readonly><button type="button" data-copy="link">Copy</button></span>
+        </label>
+        <p class="muted">Whoever has the code or the link can see and change this list.</p>
+        <div class="buttons">
+            <button class="primary" value="ok">Done</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog">
+        <h2 id="delete-title">Delete list?</h2>
+        <p>Remove it only from this browser, or delete it for everyone who uses it? Deleting it for everyone
+            cannot be undone.</p>
+        <p class="error" role="alert"></p>
+        <div class="buttons">
+            <button type="button" value="cancel">Cancel</button>
+            <button type="button" id="delete-here">Only here</button>
+            <button type="button" id="delete-everywhere" class="danger">For everyone</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form method="dialog" autocomplete="off">
+        <h2 id="edit-title">Edit item</h2>
+        <label>Item <input name="name" maxlength="200" required></label>
+        <div class="row">
+            <label>Amount <input name="amount" maxlength="32" inputmode="decimal"></label>
+            <label>Unit <select name="unit"></select></label>
+        </div>
+        <label>Category <select name="category"></select></label>
+        <div class="buttons">
+            <button type="button" id="delete-item" class="danger">Delete</button>
+            <span class="grow"></span>
+            <button type="button" value="cancel">Cancel</button>
+            <button class="primary" value="ok">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="toast" role="status" hidden>
+    <span></span>
+    <button type="button" class="link" hidden>Undo</button>
+</div>
+</body>
+</html>

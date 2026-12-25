@@ -1,5 +1,6 @@
 package com.rayleaf.pocketsync.core
 
+import com.rayleaf.pocketsync.adapters.listevents.InMemoryListEvents
 import com.rayleaf.pocketsync.common.exceptions.ClockAheadException
 import com.rayleaf.pocketsync.common.exceptions.ConcurrentUpdateException
 import com.rayleaf.pocketsync.common.exceptions.InvalidRequestException
@@ -34,8 +35,9 @@ import kotlin.time.Duration.Companion.seconds
 class SyncServiceImplTest {
     private val clock = MutableClock()
     private val repository = InMemoryShoppingRepository()
+    private val events = InMemoryListEvents()
     private val settings = SyncSettings(maxClockDrift = 5.minutes, tombstoneRetention = 90.days)
-    private val service = SyncServiceImpl(repository, settings, clock)
+    private val service = SyncServiceImpl(repository, events, settings, clock)
 
     private fun device(nodeId: String, wallClock: Clock = clock) = Device(nodeId, wallClock, service)
 

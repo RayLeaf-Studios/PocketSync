@@ -5,6 +5,7 @@ import com.rayleaf.pocketsync.common.exceptions.InvalidRequestException
 import com.rayleaf.pocketsync.common.exceptions.ListNotFoundException
 import com.rayleaf.pocketsync.common.exceptions.ResyncRequiredException
 import com.rayleaf.pocketsync.core.model.CreateResult
+import com.rayleaf.pocketsync.core.model.ListEvent
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.model.ShoppingListChanges
 import com.rayleaf.pocketsync.core.model.StoredShoppingList
@@ -14,8 +15,15 @@ import com.rayleaf.pocketsync.core.util.ValidationUtil.validateChanges
 import com.rayleaf.pocketsync.core.util.ValidationUtil.validateCursor
 import com.rayleaf.pocketsync.core.util.ValidationUtil.validateListId
 import com.rayleaf.pocketsync.ports.`in`.SyncService
+import com.rayleaf.pocketsync.ports.out.ListEvents
 import com.rayleaf.pocketsync.ports.out.ShoppingRepository
 import io.ktor.util.logging.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.transformWhile
 import org.koin.core.annotation.Single
 import java.time.Clock
 
@@ -35,12 +43,14 @@ private const val MAX_WRITE_ATTEMPTS = 32
  * concurrent request.
  *
  * @property shoppingRepository The repository for accessing and managing shopping lists.
+ * @property listEvents Where changes are announced to the devices watching a list.
  * @property settings The settings of the sync service.
  * @property clock The source of the server's time.
  */
 @Single(binds = [SyncService::class])
 class SyncServiceImpl(
     private val shoppingRepository: ShoppingRepository,
+    private val listEvents: ListEvents,
     private val settings: SyncSettings,
     private val clock: Clock,
 ) : SyncService {
@@ -58,6 +68,7 @@ class SyncServiceImpl(
                 val created = StoredShoppingList.create(list, now)
                 if (shoppingRepository.insertList(created)) {
                     log.info("Created shopping list ${list.id} with ${list.items.size} items")
+                    listEvents.publish(list.id, ListEvent.Changed(created.version))
                     return CreateResult(created = true, sync = created.resultFor(null, state, now))
                 }
             } else {
@@ -91,6 +102,23 @@ class SyncServiceImpl(
 
         if (!shoppingRepository.deleteList(listId)) throw ListNotFoundException(listId)
         log.info("Deleted shopping list $listId")
+        listEvents.publish(listId, ListEvent.Deleted)
+    }
+
+    override fun watchShoppingList(listId: String): Flow<ListEvent> {
+        validateListId(listId)
+        if (shoppingRepository.findList(listId) == null) throw ListNotFoundException(listId)
+
+        return flow {
+            listEvents.subscribe(listId).use { subscription ->
+                // Read after subscribing: a change in between is then reported twice instead of never.
+                emit(shoppingRepository.findList(listId)?.let { ListEvent.Changed(it.version) } ?: ListEvent.Deleted)
+                emitAll(subscription.events)
+            }
+        }.transformWhile { event ->
+            emit(event)
+            event != ListEvent.Deleted
+        }.flowOn(Dispatchers.IO)
     }
 
     private fun latestAllowedTime(now: Long) = now + settings.maxClockDrift.inWholeMilliseconds
@@ -120,7 +148,9 @@ class SyncServiceImpl(
             throw InvalidRequestException("A shopping list may hold at most $MAX_ITEMS_PER_LIST items")
         }
 
-        return shoppingRepository.replaceList(synced, expectedVersion = stored.version)
+        val written = shoppingRepository.replaceList(synced, expectedVersion = stored.version)
+        if (written) listEvents.publish(synced.list.id, ListEvent.Changed(synced.version))
+        return written
     }
 
     private fun giveUp(listId: String): ConcurrentUpdateException {

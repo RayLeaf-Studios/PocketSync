@@ -39,7 +39,7 @@ repositories {
 dependencies {
     implementation(libs.ktor.server.status.pages)
     implementation(libs.ktor.server.core)
-    implementation(libs.ktor.server.websockets)
+    implementation(libs.ktor.server.sse)
     implementation(libs.koin.ktor)
     implementation(libs.koin.logger.slf4j)
     implementation(libs.koin.annotations)

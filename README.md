@@ -15,7 +15,7 @@ Here's a list of features included in this project:
 | Name                                                                   | Description                                                                        |
 | ------------------------------------------------------------------------|------------------------------------------------------------------------------------ |
 | [Routing](https://start.ktor.io/p/routing)                             | Provides a structured routing DSL                                                  |
-| [WebSockets](https://start.ktor.io/p/ktor-websockets)                  | Adds WebSocket protocol support for bidirectional client connections               |
+| [Server-Sent Events](https://ktor.io/docs/server-server-sent-events.html) | Tells devices about changes as they happen                                      |
 | [Koin](https://start.ktor.io/p/koin)                                   | Provides dependency injection                                                      |
 | [kotlinx.serialization](https://start.ktor.io/p/kotlinx-serialization) | Handles JSON serialization using kotlinx.serialization library                     |
 | [Content Negotiation](https://start.ktor.io/p/content-negotiation)     | Provides automatic content conversion according to Content-Type and Accept headers |
@@ -35,9 +35,35 @@ The server syncs PocketPlan shopping lists between devices: `PUT /api/v2/lists/{
 `POST /api/v2/lists/{id}/sync` syncs it and `DELETE /api/v2/lists/{id}` deletes it. A list is addressed
 by a random UUID that the sharing device creates; whoever knows it can read and change the list.
 
+`GET /api/v2/lists/{id}/events` is a stream of server-sent events that tells a device when somebody changed
+the list, so that it can sync at once instead of asking again and again.
+
+To share a list, people send each other a link or tell each other its share code, eight digits that stand for
+the list for 24 hours: `POST /api/v2/lists/{id}/share-code` returns the code and
+`GET /api/v2/share-codes/{code}` the id of its list.
+
 - [SYNC_PROTOCOL.md](SYNC_PROTOCOL.md) describes what a client has to do.
 - [SYNC_EVALUATION.md](SYNC_EVALUATION.md) explains why sync works this way.
 - The running server shows the request and response schemas at `/swagger`.
+
+## Web UI
+
+The server shows a web UI at `/`, for example <http://localhost:8080>. It creates, joins, edits and shares
+the same lists as the app.
+
+"Share" shows a share code to tell somebody and a link to send. Both go into "Join shared list". A version of
+PocketPlan that does not know share codes yet can join with the link, and the long code it shows works in the
+web UI.
+
+The UI is a sync client like the app. It keeps the lists it has opened in the browser's storage, so it
+also works while the server cannot be reached, and it can only show lists that were created or joined in it.
+If the server requires an `API_TOKEN`, enter it under "Access token".
+
+Changes made on other devices appear at once while "Synced, live" is shown. If the server's events do not
+get through, the UI syncs the open list every five seconds instead.
+
+It is plain HTML, CSS and JavaScript in `src/main/resources/web`, without a build step. The tests of its
+sync client need Node.js 22 or newer: `node --test src/test/web/*.test.js`
 
 ## Configuration
 
@@ -51,6 +77,16 @@ and variables set in the shell take precedence.
 | `API_TOKEN`                                   | not set  | If set, every request to `/api` has to carry it as a bearer token          |
 | `MAX_CLOCK_DRIFT_SECONDS`                     | `300`    | How far ahead of the server's time a timestamp sent by a device may be     |
 | `TOMBSTONE_RETENTION_DAYS`                    | `90`     | How long a deleted item is kept after the server learned of the deletion   |
+
+### Behind a reverse proxy
+
+Events only arrive at once if the proxy passes them on unbuffered and keeps an idle connection open for
+more than 25 seconds, which is how often the server sends a heartbeat. nginx does both by default, because
+the server answers with `X-Accel-Buffering: no`. Serving the page over HTTP/2 lifts the browsers' limit of
+six connections per server, which otherwise counts every visible tab or window showing a list.
+
+Events are passed on within one server process. If several instances share a database, devices connected to
+another instance only see a change with their next regular sync.
 
 ## Building & Running
 

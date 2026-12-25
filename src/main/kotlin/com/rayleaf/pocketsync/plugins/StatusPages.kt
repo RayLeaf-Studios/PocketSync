@@ -7,11 +7,15 @@ import com.rayleaf.pocketsync.common.exceptions.ConcurrentUpdateException
 import com.rayleaf.pocketsync.common.exceptions.InvalidRequestException
 import com.rayleaf.pocketsync.common.exceptions.ListNotFoundException
 import com.rayleaf.pocketsync.common.exceptions.ResyncRequiredException
+import com.rayleaf.pocketsync.common.exceptions.ShareCodeNotFoundException
+import com.rayleaf.pocketsync.common.exceptions.TooManyAttemptsException
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.plugins.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
+import io.ktor.utils.io.*
+import kotlinx.coroutines.CancellationException
 import org.koin.ktor.ext.inject
 import java.time.Clock
 
@@ -30,6 +34,14 @@ fun Application.configureStatusPages() {
 
                 is ListNotFoundException ->
                     call.respondError(HttpStatusCode.NotFound, "LIST_NOT_FOUND", message ?: "Not Found")
+
+                is ShareCodeNotFoundException ->
+                    call.respondError(HttpStatusCode.NotFound, "SHARE_CODE_NOT_FOUND", message ?: "Not Found")
+
+                is TooManyAttemptsException -> {
+                    call.response.header(HttpHeaders.RetryAfter, cause.retryAfterSeconds)
+                    call.respondError(HttpStatusCode.TooManyRequests, "TOO_MANY_ATTEMPTS", message ?: "Too many attempts")
+                }
 
                 is ResyncRequiredException ->
                     call.respondError(HttpStatusCode.Conflict, "RESYNC_REQUIRED", message ?: "Resync required")
@@ -57,6 +69,15 @@ fun Application.configureStatusPages() {
         // with 415 itself; since 3.6 the exception reaches this plugin and would end up in the catch-all below.
         exception<CannotTransformContentToTypeException> { call, _ ->
             call.respond(HttpStatusCode.UnsupportedMediaType)
+        }
+
+        // The request was cancelled because the device left, which is how a stream of events ends. There is
+        // nobody to answer and nothing went wrong.
+        exception<CancellationException> { _, cause -> throw cause }
+
+        // The same, but noticed only when writing the answer.
+        exception<ClosedWriteChannelException> { call, cause ->
+            call.application.log.debug("The connection was closed by the other side: ${cause.localizedMessage}")
         }
 
         exception<Throwable> { call, cause ->

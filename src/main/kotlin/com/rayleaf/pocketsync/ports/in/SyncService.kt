@@ -1,9 +1,11 @@
 package com.rayleaf.pocketsync.ports.`in`
 
 import com.rayleaf.pocketsync.core.model.CreateResult
+import com.rayleaf.pocketsync.core.model.ListEvent
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.model.ShoppingListChanges
 import com.rayleaf.pocketsync.core.model.SyncResult
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Interface representing the SyncService.
@@ -37,4 +39,14 @@ interface SyncService {
      * @param listId The id of the shopping list to delete.
      */
     fun deleteShoppingList(listId: String)
+
+    /**
+     * Watches a shopping list. The first event tells the current version of the list, so a change made
+     * before the device started watching is not missed. The flow ends after the list was deleted.
+     *
+     * @param listId The id of the shopping list. If there is none with this id, this call fails and not
+     * only the returned flow.
+     * @return The events of the list, for as long as they are collected.
+     */
+    fun watchShoppingList(listId: String): Flow<ListEvent>
 }

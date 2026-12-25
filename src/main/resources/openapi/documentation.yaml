@@ -100,6 +100,95 @@ paths:
           $ref: "#/components/responses/ClockAhead"
         "503":
           $ref: "#/components/responses/Busy"
+  /api/v2/lists/{id}/events:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    get:
+      summary: "Watch a shopping list"
+      description: >-
+        A stream of server-sent events that tells a device when to sync; it stays open. `changed` is sent
+        right after connecting and after every change, with the list's cursor as data. `deleted` is sent
+        when the list was deleted and ends the stream. A comment is sent every 25 seconds as a heartbeat.
+        The events are hints: a device that misses one is still correct after its next sync.
+      responses:
+        "200":
+          description: "The stream of events."
+          content:
+            text/event-stream:
+              schema:
+                type: "string"
+              example: "event: changed\ndata: {\"cursor\":7}\n\n"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/ListNotFound"
+  /api/v2/lists/{id}/share-code:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    post:
+      summary: "Get the share code of a shopping list"
+      description: >-
+        Returns eight digits that stand for the list for 24 hours, so that people can tell them to each
+        other. Asking again while the code is valid returns the same code and makes it last for 24 hours
+        again.
+      responses:
+        "200":
+          description: "The share code."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareCodeDto"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/ListNotFound"
+        "503":
+          $ref: "#/components/responses/Busy"
+  /api/v2/share-codes/{code}:
+    parameters:
+      - name: "code"
+        in: "path"
+        required: true
+        description: "The eight digits of the code, without spaces."
+        schema:
+          type: "string"
+          pattern: "^[0-9]{8}$"
+    get:
+      summary: "Find the shopping list a share code stands for"
+      responses:
+        "200":
+          description: "The list. Fetch it with a sync."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedListDto"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: "SHARE_CODE_NOT_FOUND: no list has this code, or the code expired."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+        "429":
+          description: >-
+            TOO_MANY_ATTEMPTS: too many wrong codes were tried on this server. No code is looked up until
+            the time in the header Retry-After has passed.
+          headers:
+            Retry-After:
+              description: "The seconds to wait."
+              schema:
+                type: "integer"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
 components:
   securitySchemes:
     apiToken:
@@ -317,6 +406,28 @@ components:
         - "serverTime"
         - "name"
         - "items"
+    ShareCodeDto:
+      type: "object"
+      properties:
+        code:
+          type: "string"
+          pattern: "^[0-9]{8}$"
+          description: "Can start with zeros."
+        expiresAt:
+          type: "integer"
+          format: "int64"
+          description: "Milliseconds since the epoch, by the server's clock."
+      required:
+        - "code"
+        - "expiresAt"
+    SharedListDto:
+      type: "object"
+      properties:
+        listId:
+          type: "string"
+          format: "uuid"
+      required:
+        - "listId"
     ErrorDto:
       type: "object"
       properties:
@@ -325,6 +436,8 @@ components:
           enum:
             - "INVALID_REQUEST"
             - "LIST_NOT_FOUND"
+            - "SHARE_CODE_NOT_FOUND"
+            - "TOO_MANY_ATTEMPTS"
             - "RESYNC_REQUIRED"
             - "CLOCK_AHEAD"
             - "BUSY"

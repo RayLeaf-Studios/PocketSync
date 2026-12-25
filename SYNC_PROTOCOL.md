@@ -13,7 +13,7 @@ syncs happen in.
 
 | Id | Created by | Form |
 |---|---|---|
-| List id | The device that shares the list | A random UUID in lowercase, for example `6f1c2a52-9d0e-4c3b-8a57-0b6f5d1e2c11`. It is the only thing needed to read and change the list, so it must come from a secure random source (`UUID.randomUUID()` does) and it is what one user gives another to share the list. |
+| List id | The device that shares the list | A random UUID in lowercase, for example `6f1c2a52-9d0e-4c3b-8a57-0b6f5d1e2c11`. It is the only thing needed to read and change the list, so it must come from a secure random source (`UUID.randomUUID()` does). People exchange a link containing it or a share code (section 11), never the bare id. |
 | Item id | The device that adds the item | A random UUID in lowercase. It never changes, also not when the item is edited or moved to another category. |
 | Node id | Each installation, once | 1 to 64 characters of `A-Z a-z 0-9 _ -`; a UUID fits. It must be created anew when a backup is restored onto a device, so that two devices never share one. |
 
@@ -91,6 +91,9 @@ All bodies are JSON. If the server was started with `API_TOKEN`, every request n
 | `PUT /api/v2/lists/{id}` | Share a list. Body: `name` (required), `categoryOrder`, `items`. | `201` if the list is new, `200` if it existed and the body was merged into it. |
 | `POST /api/v2/lists/{id}/sync` | Sync. Body: `since`, `name`, `categoryOrder`, `items`, all optional. | `200` |
 | `DELETE /api/v2/lists/{id}` | Delete the list for every device. | `204` |
+| `GET /api/v2/lists/{id}/events` | Be told when to sync (section 10). | `200`, a stream that stays open |
+| `POST /api/v2/lists/{id}/share-code` | Get a code people can tell each other (section 11). No body. | `200` |
+| `GET /api/v2/share-codes/{code}` | Find the list a share code stands for (section 11). | `200` |
 
 `PUT` and `sync` answer with the same body:
 
@@ -126,7 +129,7 @@ All bodies are JSON. If the server was started with `API_TOKEN`, every request n
 
 **Sharing a list:** create the list id, then `PUT` the whole list. Store the returned `cursor`.
 
-**Joining a list:** `POST …/sync` with `{}`. The answer is the whole list. Store the returned `cursor`.
+**Joining a list:** get its id from the link or with the share code (section 11), then `POST …/sync` with `{}`. The answer is the whole list. Store the returned `cursor`.
 
 **Every later sync:**
 
@@ -154,9 +157,11 @@ A failed request is answered with a status and this body:
 | 400 | `INVALID_REQUEST` | Malformed JSON, id, value or timestamp. | Nothing to retry; this is a bug in the client. |
 | 401 | (no body) | Missing or wrong access token. | Ask for the token. |
 | 404 | `LIST_NOT_FOUND` | The list was never shared or was deleted. | Stop syncing this list. Do not `PUT` it again unless the user asks to share it anew. |
+| 404 | `SHARE_CODE_NOT_FOUND` | No list has this share code, or the code expired. | Tell the user to check the code or to ask for a new one. |
 | 409 | `RESYNC_REQUIRED` | The cursor cannot be served (section 7). | Resync as described in section 7. |
 | 415 | (no body) | The request had no JSON body. | Send `{}`. |
 | 422 | `CLOCK_AHEAD` | A timestamp is more than the allowed drift (5 minutes by default) ahead of the server. | Compute the offset between `serverTime` and the device's time, give the writes that were not synced yet new timestamps with the corrected time, and sync again. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many wrong share codes were tried on this server. | Tell the user to try again later. The header `Retry-After` has the seconds to wait. |
 | 503 | `BUSY` | Too many requests changed the list at once. | Send the request again. |
 
 In every case nothing of the request was applied.
@@ -200,7 +205,72 @@ data was restored from a backup.
 
 | Environment variable | Default | Meaning |
 |---|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | required | The MongoDB to use. Lists are stored in the collection `shopping_lists_v2`, one document per list. |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | required | The MongoDB to use. Lists are stored in the collection `shopping_lists_v2`, one document per list, and share codes in `share_codes`. |
 | `API_TOKEN` | not set | If set, every request to `/api` has to carry it as a bearer token. |
 | `MAX_CLOCK_DRIFT_SECONDS` | `300` | How far ahead of the server's time a timestamp may be. |
 | `TOMBSTONE_RETENTION_DAYS` | `90` | How long a deleted item is kept after the server learned of the deletion. |
+
+## 10. Live changes
+
+While a list is on the screen, a device can keep `GET /api/v2/lists/{id}/events` open to learn of changes
+as they happen. The answer is a stream of
+[server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html):
+
+```
+: heartbeat
+
+event: changed
+data: {"cursor":7}
+
+event: deleted
+data: {}
+```
+
+| Event | Meaning | What the device does |
+|---|---|---|
+| `changed` | The list is at this cursor now. Sent once right after connecting and then after every change, the device's own included. | Sync as in section 5, unless its stored cursor is the same and it has no changes to send. If a sync is under way, wait for its answer before comparing. |
+| `deleted` | The list was deleted. The stream ends. | Sync, which is answered with `404 LIST_NOT_FOUND`. |
+
+- **An event is only a hint.** It never carries the change itself, and several changes in a row may be
+  reported as one. A device that misses events, or does not listen at all, is still correct after its next
+  sync, so it must keep syncing now and then as well, for example once a minute.
+- **Heartbeats:** the server sends a line starting with `:` every 25 seconds. A device that receives nothing
+  for 60 seconds should give the connection up, so its read timeout has to be longer than 25 seconds.
+- **Reconnecting:** when the stream ends or breaks, connect again after a pause that grows with every failed
+  attempt, for example from 1 to 30 seconds. The first `changed` tells whether something was missed. Section
+  6 applies if the server answers with an error status.
+- **Close the stream** when the list leaves the screen or the app goes to the background.
+- The access token is sent in the `Authorization` header as with every request. `EventSource` in browsers
+  cannot do that; `fetch` can.
+
+## 11. Share codes
+
+The id of a list is too long to say out loud. A device can therefore ask the server for a share code: eight
+digits that stand for the list for 24 hours.
+
+**Sharing:** `PUT` the list if the server does not have it yet, then `POST /api/v2/lists/{id}/share-code`:
+
+```json
+{"code": "48291357", "expiresAt": 1794941891745}
+```
+
+Show the code in two groups of four digits (`4829 1357`) together with the time it expires. A list has one code
+at a time: asking again returns the same code and makes it last for 24 hours again. So ask whenever the user
+opens the dialog, and do not store the code. Treat it as text, because it can start with zeros.
+
+**Joining:** remove spaces and hyphens from what the user entered. If eight digits remain, it is a share code:
+`GET /api/v2/share-codes/48291357` answers
+
+```json
+{"listId": "6f1c2a52-9d0e-4c3b-8a57-0b6f5d1e2c11"}
+```
+
+From then on only the id is used, so the device stays connected to the list after the code has expired.
+Anything else the user entered may be a link; the id is the UUID in it: `https://<server>/#/join/<id>`. Such a
+link works as long as the list exists. A device that already has the list just opens it.
+
+**Why a code expires:** unlike an id, eight digits can be guessed. That is only impractical because few codes
+are valid at a time and because the server looks up at most 20 wrong codes per minute, counted for everybody
+together and by each server process. Beyond that it answers `429 TOO_MANY_ATTEMPTS`, also to the right code. With
+ten codes valid at a time, somebody guessing without a break needs about a year to hit one of them. A server that
+can be reached from the internet should have an `API_TOKEN` as well, which keeps strangers from trying at all.

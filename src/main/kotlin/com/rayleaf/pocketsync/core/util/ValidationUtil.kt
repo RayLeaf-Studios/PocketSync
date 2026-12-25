@@ -20,9 +20,11 @@ object ValidationUtil {
     const val MAX_SHORT_TEXT_LENGTH = 32
     const val MAX_CATEGORIES = 200
     const val MAX_ITEMS_PER_LIST = 5000
+    const val SHARE_CODE_LENGTH = 8
 
     private val uuid = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
     private val nodeId = Regex("[A-Za-z0-9_-]{1,64}")
+    private val shareCode = Regex("[0-9]{$SHARE_CODE_LENGTH}")
 
     /**
      * Validates the id of a shopping list.
@@ -31,6 +33,16 @@ object ValidationUtil {
      * @throws InvalidRequestException if the id is not a UUID in lowercase.
      */
     fun validateListId(id: String) = validateUuid(id, "The list id")
+
+    /**
+     * Validates a share code.
+     *
+     * @param code The code to validate.
+     * @throws InvalidRequestException if the code cannot be one, whatever lists there are.
+     */
+    fun validateShareCode(code: String) {
+        if (!shareCode.matches(code)) invalid("A share code has $SHARE_CODE_LENGTH digits and nothing else")
+    }
 
     /**
      * Validates the cursor a device sent.

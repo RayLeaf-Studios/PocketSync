@@ -1,5 +1,7 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository
 
+import com.rayleaf.pocketsync.adapters.listevents.InMemoryListEvents
+import com.rayleaf.pocketsync.adapters.mongo.MongoConnection
 import com.rayleaf.pocketsync.core.SyncServiceImpl
 import com.rayleaf.pocketsync.core.SyncSettings
 import com.rayleaf.pocketsync.core.model.CrdtField
@@ -9,7 +11,7 @@ import com.rayleaf.pocketsync.core.model.ShoppingItem
 import com.rayleaf.pocketsync.core.model.ShoppingList
 import com.rayleaf.pocketsync.core.model.StoredShoppingList
 import com.rayleaf.pocketsync.support.Device
-import org.junit.Assume.assumeTrue
+import com.rayleaf.pocketsync.support.requireDatabase
 import java.time.Clock
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -24,24 +26,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Runs against a real MongoDB and is skipped unless `DB_URL`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` are
- * set, the same variables the server reads. For example:
- *
- * ```
- * podman run -d --rm --name pocketsync-mongo -p 127.0.0.1:27017:27017 \
- *     -e MONGO_INITDB_ROOT_USERNAME=pocket -e MONGO_INITDB_ROOT_PASSWORD=pocket docker.io/library/mongo:7
- * DB_URL=localhost:27017 DB_USER=pocket DB_PASSWORD=pocket DB_NAME=pocketsync_test ./gradlew test
- * ```
+ * Runs against a real MongoDB and is skipped without one, see [requireDatabase].
  */
 class ShoppingRepositoryImplIntegrationTest {
 
     @BeforeTest
-    fun requireDatabase() {
-        assumeTrue(
-            "DB_URL, DB_USER, DB_PASSWORD and DB_NAME are not all set",
-            listOf("DB_URL", "DB_USER", "DB_PASSWORD", "DB_NAME").all { System.getenv(it) != null },
-        )
-    }
+    fun setUp() = requireDatabase()
 
     @Test
     fun `a list comes back exactly as it was stored`() {
@@ -215,7 +205,7 @@ class ShoppingRepositoryImplIntegrationTest {
     }
 
     private companion object {
-        val repository by lazy { ShoppingRepositoryImpl() }
-        val service by lazy { SyncServiceImpl(repository, SyncSettings(), Clock.systemUTC()) }
+        val repository by lazy { ShoppingRepositoryImpl(MongoConnection()) }
+        val service by lazy { SyncServiceImpl(repository, InMemoryListEvents(), SyncSettings(), Clock.systemUTC()) }
     }
 }
