@@ -1,91 +1,44 @@
 package com.rayleaf.pocketsync.ports.out
 
-import com.rayleaf.pocketsync.core.model.ShoppingItem
-import com.rayleaf.pocketsync.core.model.ShoppingList
+import com.rayleaf.pocketsync.core.model.StoredShoppingList
 
 /**
  * Interface representing the ShoppingRepository.
- * This repository provides methods to manage shopping items.
+ * This repository stores each shopping list as one unit and only overwrites a list if nobody else changed
+ * it in the meantime.
  */
 interface ShoppingRepository {
 
     /**
-     * Adds a new shopping item to a list.
+     * Retrieves a shopping list by its id.
      *
-     * @param listId The ID of the shopping list to add the item to.
-     * @param shoppingItem The shopping item to be added.
-     * @return The added shopping item.
+     * @param id The id of the shopping list.
+     * @return The stored shopping list, or `null` if there is none with this id.
      */
-    fun createItem(listId: String, shoppingItem: ShoppingItem, category: String): ShoppingItem
+    fun findList(id: String): StoredShoppingList?
 
     /**
-     * Creates a new shopping list.
+     * Stores a shopping list that is new to the server.
      *
-     * @param list The shopping list to be created.
-     * @return The created shopping list.
+     * @param list The shopping list to store.
+     * @return `true` if it was stored, `false` if a list with this id already exists.
      */
-    fun createList(list: ShoppingList): ShoppingList
+    fun insertList(list: StoredShoppingList): Boolean
 
     /**
-     * Retrieves all shopping lists.
+     * Overwrites a shopping list, provided it is still at the version it was read at.
      *
-     * @return A collection of all shopping lists.
+     * @param list The new state of the shopping list.
+     * @param expectedVersion The version of the list when it was read.
+     * @return `true` if it was written, `false` if the list was changed or deleted in the meantime.
      */
-    fun getAllLists(): Collection<ShoppingList>
+    fun replaceList(list: StoredShoppingList, expectedVersion: Long): Boolean
 
     /**
-     * Checks if a shopping list name is already taken.
+     * Deletes a shopping list by its id.
      *
-     * @param name The name to check for availability.
-     * @return True if the name is taken, false otherwise.
+     * @param id The id of the shopping list to delete.
+     * @return `true` if it was deleted, `false` if there is none with this id.
      */
-    fun isListNameTaken(name: String): Boolean
-
-    /**
-     * Checks if a shopping list exists by its ID.
-     *
-     * @param id The ID of the shopping list to check.
-     * @return True if the shopping list exists, false otherwise.
-     */
-    fun doesListExistById(id: String): Boolean
-
-    /**
-     * Deletes a shopping list by its ID.
-     *
-     * @param id The ID of the shopping list to delete.
-     */
-    fun deleteList(id: String)
-
-    /**
-     * Deletes a shopping item from a list.
-     * Disregards the hlc completely and identifies an item by its full content.
-     *
-     * @param listId The ID of the shopping list.
-     * @param item The shopping item to be deleted.
-     */
-    fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem)
-
-    /**
-     * Deletes a category from a shopping list.
-     *
-     * @param listId The ID of the shopping list.
-     * @param name The name of the category to be deleted.
-     */
-    fun deleteCategory(listId: String, name: String)
-
-    /**
-     * Updates a shopping item in a list.
-     *
-     * @param listId The ID of the shopping list.
-     * @param category The category of the shopping item.
-     * @param oldItem The old shopping item to be updated.
-     * @param newItem The new shopping item with updated details.
-     * @return The updated shopping item.
-     */
-    fun updateShoppingItem(
-        listId: String,
-        category: String,
-        oldItem: ShoppingItem,
-        newItem: ShoppingItem,
-    ): ShoppingItem
+    fun deleteList(id: String): Boolean
 }

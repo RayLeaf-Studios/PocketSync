@@ -1,18 +1,24 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository.model
 
 import org.bson.codecs.pojo.annotations.BsonId
-import org.bson.types.ObjectId
 
 /**
- * Entity representing a shopping list.
+ * Entity representing a shopping list. One document holds the whole list, so a list is always read and
+ * written as one unit.
  *
- * @property id The unique identifier for the shopping list.
+ * @property id The UUID of the shopping list.
+ * @property version Counts the changes to this document. A write only succeeds if it still matches.
+ * @property purgedThrough The highest item version of any tombstone that was dropped.
  * @property name The name of the shopping list.
- * @property content The collection of shopping categories in this shopping list.
+ * @property categoryOrder The category order of the shopping list, if one was set.
+ * @property items The items of the shopping list by item id.
  */
 data class ShoppingListEntity(
     @param:BsonId
-    val id: ObjectId?,
-    val name: String,
-    val content: Collection<ShoppingCategoryEntity>,
+    val id: String,
+    val version: Long,
+    val purgedThrough: Long,
+    val name: TextFieldEntity,
+    val categoryOrder: TextListFieldEntity?,
+    val items: Map<String, ShoppingItemEntity>,
 )

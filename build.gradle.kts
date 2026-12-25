@@ -1,9 +1,8 @@
 plugins {
-    alias(libs.plugins.sonarqube)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.plugin.serialization)
-    alias(libs.plugins.ksp)
+    alias(libs.plugins.koin.compiler)
 }
 
 group = "com.rayleaf"
@@ -13,19 +12,28 @@ application {
     mainClass = "io.ktor.server.netty.EngineMain"
 
     val isDevelopment: Boolean = project.ext.has("development")
-    applicationDefaultJvmArgs = listOf("-Dio.ktor.development=$isDevelopment")
+    applicationDefaultJvmArgs = listOf(
+        "-Dio.ktor.development=$isDevelopment",
+        // Jansi (via ktor-server-call-logging) loads a native library; JDK 24+ warns unless this is set.
+        "--enable-native-access=ALL-UNNAMED",
+    )
+}
+
+// `./gradlew run` takes its settings from .env, the file compose.yaml reads too (see .env.example).
+// Variables already set in the shell take precedence, as they do for compose.
+tasks.named<JavaExec>("run") {
+    providers.fileContents(layout.projectDirectory.file(".env")).asText.orNull.orEmpty()
+        .lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") && "=" in it }
+        .map { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+        .filterNot { (name, _) -> providers.environmentVariable(name).isPresent }
+        .forEach { (name, value) -> environment(name, value.removeSurrounding("\"").removeSurrounding("'")) }
 }
 
 repositories {
     mavenCentral()
     maven { url = uri("https://jitpack.io") }
-}
-
-sonar {
-    properties {
-        property("sonar.projectKey", "PocketSync")
-        property("sonar.projectName", "PocketSync")
-    }
 }
 
 dependencies {
@@ -54,5 +62,4 @@ dependencies {
     implementation(libs.mongo.driver.sync)
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.kotlin.test.junit)
-    ksp(libs.koin.ksp.compiler)
 }

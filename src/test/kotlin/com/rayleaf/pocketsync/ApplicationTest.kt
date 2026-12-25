@@ -1,19 +1,15 @@
 package com.rayleaf.pocketsync
 
+import com.rayleaf.pocketsync.support.pocketSyncTest
 import io.ktor.client.request.*
 import io.ktor.http.*
-import io.ktor.server.testing.*
-import org.junit.Test
+import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ApplicationTest {
 
     @Test
-    fun testRoot() = testApplication {
-        application {
-            module()
-        }
-
+    fun testRoot() = pocketSyncTest {
         client.get("/health").apply {
             assertEquals(HttpStatusCode.OK, status)
         }

@@ -1,124 +1,340 @@
 openapi: "3.1.0"
 info:
   title: "PocketSync API"
-  description: "PocketSync API"
-  version: "1.0.0"
+  description: >-
+    Syncs PocketPlan shopping lists between devices. A list is addressed by its id, a random UUID created
+    by the device that shares it; whoever knows the id can read and change the list. SYNC_PROTOCOL.md in
+    the repository describes what a client has to do.
+  version: "2.0.0"
 servers:
   - url: "http://localhost:8080"
     description: "Local server"
+security:
+  - {}
+  - apiToken: []
 paths:
-  /api/v1/shopping-lists:
-    post:
-      description: "Add a new shopping list."
+  /api/v2/lists/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    put:
+      summary: "Share a shopping list"
+      description: >-
+        Creates the list on the server. If a list with this id already exists, the request is merged into
+        it instead, so the request can be repeated safely.
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ShoppingListDto"
-        required: true
+              $ref: "#/components/schemas/NewShoppingListDto"
       responses:
         "201":
-          description: "Created"
+          description: "The list was created."
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: "#/components/schemas/ShoppingListDto"
-  /api/v1/shopping-lists/{name}:
-    get:
-      description: "Get a shopping list by name."
-      parameters:
-        - name: "name"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-      responses:
+                $ref: "#/components/schemas/SyncResponseDto"
+        "200":
+          description: "The list already existed and the request was merged into it."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResponseDto"
         "400":
-          description: "Bad Request"
-          content:
-            '*/*':
-              schema:
-                type: "string"
-              examples:
-                Example#1:
-                  value: "Shopping list name is required"
-        "200":
-          description: "OK"
-          content:
-            '*/*':
-              schema:
-                type: "array"
-                items:
-                  $ref: "#/components/schemas/ShoppingListDto"
-  /protected/route/basic:
-    get:
-      description: ""
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ClockAhead"
+        "503":
+          $ref: "#/components/responses/Busy"
+    delete:
+      summary: "Delete a shopping list for every device"
+      responses:
+        "204":
+          description: "The list was deleted."
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/ListNotFound"
+  /api/v2/lists/{id}/sync:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    post:
+      summary: "Sync a shopping list"
+      description: >-
+        Merges what the device changed and returns what changed on the server since the device's cursor.
+        Sending the same request twice changes nothing. A device that only wants to fetch sends an empty
+        JSON object.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncRequestDto"
       responses:
         "200":
-          description: "OK"
+          description: "The request was merged."
           content:
-            text/plain:
+            application/json:
               schema:
-                type: "string"
-              examples:
-                Example#1:
-                  value: ""
-  /protected/route/form:
-    get:
-      description: ""
-      responses:
-        "200":
-          description: "OK"
+                $ref: "#/components/schemas/SyncResponseDto"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/ListNotFound"
+        "409":
+          description: >-
+            RESYNC_REQUIRED: the cursor is older than deletions the server no longer keeps, or the server
+            never issued it. Nothing was applied. The device fetches the whole list, drops the items it
+            holds that the server does not, and syncs again.
           content:
-            text/plain:
+            application/json:
               schema:
-                type: "string"
-              examples:
-                Example#1:
-                  value: ""
+                $ref: "#/components/schemas/ErrorDto"
+        "422":
+          $ref: "#/components/responses/ClockAhead"
+        "503":
+          $ref: "#/components/responses/Busy"
 components:
+  securitySchemes:
+    apiToken:
+      type: "http"
+      scheme: "bearer"
+      description: "Required only if the server was started with API_TOKEN set."
+  parameters:
+    ListId:
+      name: "id"
+      in: "path"
+      required: true
+      description: "The UUID of the shopping list, in lowercase."
+      schema:
+        type: "string"
+        format: "uuid"
+  responses:
+    InvalidRequest:
+      description: "INVALID_REQUEST: the body is not valid JSON, or an id, a value or a timestamp is malformed."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorDto"
+    Unauthorized:
+      description: "The server requires an access token and the request did not carry the right one."
+    ListNotFound:
+      description: "LIST_NOT_FOUND: the server has no list with this id. It was never shared, or it was deleted."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorDto"
+    ClockAhead:
+      description: >-
+        CLOCK_AHEAD: a timestamp is further ahead of the server's time than the server accepts. Nothing
+        was applied. The answer carries the server's time, so the device can correct its clock.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorDto"
+    Busy:
+      description: "BUSY: too many requests changed this list at once. Nothing was applied; send the request again."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorDto"
   schemas:
-    ShoppingItemDto:
+    HybridLogicalClockDto:
+      type: "object"
+      description: "Compared by physicalTime, then logicalCounter, then nodeId."
+      properties:
+        physicalTime:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+          description: "Milliseconds since the epoch."
+        logicalCounter:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        nodeId:
+          type: "string"
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+          description: "Identifies the installation that made the write."
+      required:
+        - "physicalTime"
+        - "logicalCounter"
+        - "nodeId"
+    TextFieldDto:
       type: "object"
       properties:
-        name:
+        value:
           type: "string"
-        suggestedUnit:
-          type: "string"
-        amount:
-          type: "number"
-          format: "float"
-        unit:
-          type: "string"
-        checked:
-          type: "boolean"
+        hlc:
+          $ref: "#/components/schemas/HybridLogicalClockDto"
       required:
+        - "value"
+        - "hlc"
+    OptionalTextFieldDto:
+      type: "object"
+      description: "A request may leave out a value that is null. The server always writes it."
+      properties:
+        value:
+          type:
+            - "string"
+            - "null"
+          maxLength: 32
+        hlc:
+          $ref: "#/components/schemas/HybridLogicalClockDto"
+      required:
+        - "hlc"
+    FlagFieldDto:
+      type: "object"
+      properties:
+        value:
+          type: "boolean"
+        hlc:
+          $ref: "#/components/schemas/HybridLogicalClockDto"
+      required:
+        - "value"
+        - "hlc"
+    CategoryOrderFieldDto:
+      type: "object"
+      properties:
+        value:
+          type: "array"
+          maxItems: 200
+          items:
+            type: "string"
+            maxLength: 32
+        hlc:
+          $ref: "#/components/schemas/HybridLogicalClockDto"
+      required:
+        - "value"
+        - "hlc"
+    ShoppingItemDto:
+      type: "object"
+      description: "An item is always sent with all of its fields."
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+          description: "Created by the device that adds the item. In lowercase."
+        name:
+          allOf:
+            - $ref: "#/components/schemas/TextFieldDto"
+          description: "At most 200 characters."
+        category:
+          allOf:
+            - $ref: "#/components/schemas/TextFieldDto"
+          description: "The category code. Not blank, at most 32 characters."
+        suggestedUnit:
+          $ref: "#/components/schemas/OptionalTextFieldDto"
+        amount:
+          $ref: "#/components/schemas/OptionalTextFieldDto"
+        unit:
+          $ref: "#/components/schemas/OptionalTextFieldDto"
+        checked:
+          $ref: "#/components/schemas/FlagFieldDto"
+        deleted:
+          allOf:
+            - $ref: "#/components/schemas/FlagFieldDto"
+          description: "true once the item was deleted. Undoing a deletion writes false."
+      required:
+        - "id"
         - "name"
+        - "category"
         - "suggestedUnit"
         - "amount"
         - "unit"
         - "checked"
-    ShoppingCategoryDto:
+        - "deleted"
+    NewShoppingListDto:
       type: "object"
       properties:
         name:
-          type: "string"
+          allOf:
+            - $ref: "#/components/schemas/TextFieldDto"
+          description: "Not blank, at most 50 characters."
+        categoryOrder:
+          $ref: "#/components/schemas/CategoryOrderFieldDto"
         items:
           type: "array"
+          maxItems: 5000
           items:
             $ref: "#/components/schemas/ShoppingItemDto"
       required:
         - "name"
-        - "items"
-    ShoppingListDto:
+    SyncRequestDto:
       type: "object"
       properties:
+        since:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+          description: "The cursor of the device's last sync. Left out to get the whole list."
         name:
-          type: "string"
-        list:
+          allOf:
+            - $ref: "#/components/schemas/TextFieldDto"
+          description: "Only if the device changed it. Not blank, at most 50 characters."
+        categoryOrder:
+          allOf:
+            - $ref: "#/components/schemas/CategoryOrderFieldDto"
+          description: "Only if the device changed it."
+        items:
           type: "array"
+          maxItems: 5000
+          description: "The items the device added or changed since its last sync."
           items:
-            $ref: "#/components/schemas/ShoppingCategoryDto"
+            $ref: "#/components/schemas/ShoppingItemDto"
+    SyncResponseDto:
+      type: "object"
+      properties:
+        cursor:
+          type: "integer"
+          format: "int64"
+          description: "The value the device sends as since in its next sync."
+        serverTime:
+          type: "integer"
+          format: "int64"
+          description: "The server's time in milliseconds since the epoch."
+        name:
+          $ref: "#/components/schemas/TextFieldDto"
+        categoryOrder:
+          allOf:
+            - $ref: "#/components/schemas/CategoryOrderFieldDto"
+          description: "Left out if no device ever set one."
+        items:
+          type: "array"
+          description: >-
+            The items that changed since the device's cursor, deleted ones included. Items the server now
+            holds exactly as the device just sent them are left out.
+          items:
+            $ref: "#/components/schemas/ShoppingItemDto"
       required:
+        - "cursor"
+        - "serverTime"
         - "name"
-        - "list"
+        - "items"
+    ErrorDto:
+      type: "object"
+      properties:
+        error:
+          type: "string"
+          enum:
+            - "INVALID_REQUEST"
+            - "LIST_NOT_FOUND"
+            - "RESYNC_REQUIRED"
+            - "CLOCK_AHEAD"
+            - "BUSY"
+            - "INTERNAL_ERROR"
+        message:
+          type: "string"
+        serverTime:
+          type: "integer"
+          format: "int64"
+      required:
+        - "error"
+        - "message"
+        - "serverTime"

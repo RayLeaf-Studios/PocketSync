@@ -14,21 +14,27 @@ object ShoppingItemMapper {
      * Mapper functions to convert [ShoppingItemDto] to [ShoppingItem].
      */
     fun ShoppingItemDto.toCore() = ShoppingItem(
-        name.toCore(),
-        suggestedUnit.toCore(),
-        amount.toCore(),
-        unit.toCore(),
-        checked.toCore()
+        id = id,
+        name = name.toCore(),
+        category = category.toCore(),
+        suggestedUnit = suggestedUnit.toCore(),
+        amount = amount.toCore(),
+        unit = unit.toCore(),
+        checked = checked.toCore(),
+        deleted = deleted.toCore(),
     )
 
     /**
      * Mapper functions to convert [ShoppingItem] to [ShoppingItemDto].
      */
     fun ShoppingItem.toDto() = ShoppingItemDto(
-        name.toDto(),
-        suggestedUnit.toDto(),
-        amount.toDto(),
-        unit.toDto(),
-        checked.toDto()
+        id = id,
+        name = name.toDto(),
+        category = category.toDto(),
+        suggestedUnit = suggestedUnit.toDto(),
+        amount = amount.toDto(),
+        unit = unit.toDto(),
+        checked = checked.toDto(),
+        deleted = deleted.toDto(),
     )
 }

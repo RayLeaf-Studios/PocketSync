@@ -1,22 +1,19 @@
 [versions]
-h2-version = "2.3.232"
-koin-version = "4.1.0"
-koin-ksp-version = "2.1.0"
-kotlin-version = "2.2.0"
-ktor-version = "3.2.2"
-ksp-version = "2.2.0-2.0.2"
+h2-version = "2.4.240"
+koin-version = "4.2.2"
+koin-plugin-version = "1.2.1"
+kotlin-version = "2.3.20"
+ktor-version = "3.6.0"
 khealth-version = "3.0.2"
-logback-version = "1.5.13"
-mongo-driver-version = "5.5.1"
-sonarqube-version = "6.3.1.5724"
+logback-version = "1.6.7"
+mongo-driver-version = "5.14.0"
 
 [libraries]
 ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor-version" }
 ktor-server-websockets = { module = "io.ktor:ktor-server-websockets", version.ref = "ktor-version" }
 koin-ktor = { module = "io.insert-koin:koin-ktor", version.ref = "koin-version" }
 koin-logger-slf4j = { module = "io.insert-koin:koin-logger-slf4j", version.ref = "koin-version" }
-koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin-ksp-version" }
-koin-ksp-compiler = { module = "io.insert-koin:koin-ksp-compiler", version.ref = "koin-ksp-version" }
+koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin-version" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor-version" }
 ktor-client-java = { module = "io.ktor:ktor-client-java", version.ref = "ktor-version" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor-version" }
@@ -42,5 +39,4 @@ mongo-driver-sync = { module = "org.mongodb:mongodb-driver-kotlin-sync", version
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin-version" }
 ktor = { id = "io.ktor.plugin", version.ref = "ktor-version" }
 kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin-version" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp-version" }
-sonarqube = { id = "org.sonarqube", version.ref = "sonarqube-version" }
+koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin-version" }

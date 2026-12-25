@@ -11,10 +11,10 @@ object HybridLogicalClockMapper {
     /**
      * Mapper functions to convert [HybridLogicalClockDto] to [HybridLogicalClock].
      */
-    fun HybridLogicalClockDto.toCore() = HybridLogicalClock(physicalTime, logicalCounter)
+    fun HybridLogicalClockDto.toCore() = HybridLogicalClock(physicalTime, logicalCounter, nodeId)
 
     /**
      * Mapper functions to convert [HybridLogicalClock] to [HybridLogicalClockDto].
      */
-    fun HybridLogicalClock.toDto() = HybridLogicalClockDto(physicalTime, logicalCounter)
+    fun HybridLogicalClock.toDto() = HybridLogicalClockDto(physicalTime, logicalCounter, nodeId)
 }

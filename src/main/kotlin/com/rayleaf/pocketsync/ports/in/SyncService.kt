@@ -1,81 +1,40 @@
 package com.rayleaf.pocketsync.ports.`in`
 
-import com.rayleaf.pocketsync.core.model.ShoppingItem
+import com.rayleaf.pocketsync.core.model.CreateResult
 import com.rayleaf.pocketsync.core.model.ShoppingList
+import com.rayleaf.pocketsync.core.model.ShoppingListChanges
+import com.rayleaf.pocketsync.core.model.SyncResult
 
 /**
  * Interface representing the SyncService.
- * This service provides methods to manage shopping items.
+ * This service keeps the server's copy of every shared shopping list and merges the changes devices send.
  */
 interface SyncService {
 
     /**
-     * Adds a new shopping item to a list.
-     * If a list with the same name already exists, an error is thrown.
+     * Shares a shopping list by creating it on the server. If the list already exists, the given state is
+     * merged into it instead, so the request can be repeated safely.
      *
-     * @param list The list to be added.
-     * @return The added shopping item.
+     * @param list The state of the list on the device that shares it.
+     * @return Whether the list was created, and its state on the server.
      */
-    fun addShoppingList(list: ShoppingList): ShoppingList
+    fun createShoppingList(list: ShoppingList): CreateResult
 
     /**
-     * Adds a new shopping item to a list.
+     * Merges the changes a device made into a shopping list and returns what changed on the server since
+     * the device last synced. Sending the same request twice changes nothing.
      *
-     * @param listId The ID of the shopping list to add the item to.
-     * @param item The shopping item (of type ShoppingItem) to be added.
-     * @return The added shopping item.
+     * @param listId The id of the shopping list.
+     * @param since The cursor the device got from its last sync, or `null` to get the whole list.
+     * @param changes What the device changed since its last sync.
+     * @return The changes the device has not seen, and its new cursor.
      */
-    fun addShoppingItem(listId: String, item: ShoppingItem, category: String): ShoppingItem
+    fun syncShoppingList(listId: String, since: Long?, changes: ShoppingListChanges): SyncResult
 
     /**
-     * Retrieves a shopping list by its name.
+     * Deletes a shopping list for every device.
      *
-     * @param name The name of the shopping list to retrieve.
-     * @return The shopping list associated with the given name.
+     * @param listId The id of the shopping list to delete.
      */
-    fun getShoppingLists(name: String): Collection<ShoppingList>
-
-    /**
-     * Retrieves a shopping list by its ID.
-     *
-     * @param id The ID of the shopping list to retrieve.
-     * @return The shopping list associated with the given ID.
-     */
-    fun getShoppingList(id: String): ShoppingList
-
-    /**
-     * Checks if a shopping list exists by its ID or name.
-     *
-     * @param idOrName The ID or name of the shopping list to check.
-     * @return True if the shopping list exists, false otherwise.
-     */
-    fun doesShoppingListExist(idOrName: String): Boolean
-
-    /**
-     * Deletes a shopping list by its ID.
-     *
-     * @param id The ID of the shopping list to delete.
-     */
-    fun deleteShoppingList(id: String)
-
-    /**
-     * Deletes a shopping item from a list.
-     * Disregards the hlc completely and identifies an item by its full content.
-     *
-     * @param listId The ID of the shopping list.
-     * @param item The shopping item to be deleted.
-     */
-    fun deleteShoppingItem(listId: String, category: String, item: ShoppingItem)
-
-    /**
-     * Updates a shopping item in a list.
-     * Disregards the hlc completely and identifies an item by its full content.
-     *
-     * @param listId The ID of the shopping list.
-     * @param category The category of the shopping item.
-     * @param oldItem The old shopping item to be updated.
-     * @param newItem The new shopping item to replace the old one.
-     * @return The updated shopping item.
-     */
-    fun updateShoppingItem(listId: String, category: String, oldItem: ShoppingItem, newItem: ShoppingItem): ShoppingItem
+    fun deleteShoppingList(listId: String)
 }

@@ -1,37 +1,50 @@
 package com.rayleaf.pocketsync.adapters.shoppingrepository.mapper
 
-import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingCategoryMapper.toCore
-import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingCategoryMapper.toEntity
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.FieldMapper.toCore
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.FieldMapper.toEntity
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.FieldMapper.toRequiredCore
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toCore
+import com.rayleaf.pocketsync.adapters.shoppingrepository.mapper.ShoppingItemMapper.toEntity
 import com.rayleaf.pocketsync.adapters.shoppingrepository.model.ShoppingListEntity
+import com.rayleaf.pocketsync.core.model.ItemSyncState
 import com.rayleaf.pocketsync.core.model.ShoppingList
-import org.bson.types.ObjectId
+import com.rayleaf.pocketsync.core.model.StoredShoppingList
 
 /**
- * Mapper object for converting between ShoppingList and ShoppingListEntity.
+ * Mapper object for converting between StoredShoppingList and ShoppingListEntity.
  */
 object ShoppingListMapper {
 
     /**
-     * Converts a ShoppingList to a ShoppingListEntity.
+     * Converts a StoredShoppingList to a ShoppingListEntity.
      *
-     * @receiver ShoppingList The shopping list to convert.
+     * @receiver StoredShoppingList The stored shopping list to convert.
      * @return ShoppingListEntity The converted shopping list entity.
      */
-    fun ShoppingList.toEntity() = ShoppingListEntity(
-        id = if (id.isNotBlank()) ObjectId(id) else null,
-        name = name,
-        content = content.map { it.toEntity() }
+    fun StoredShoppingList.toEntity() = ShoppingListEntity(
+        id = list.id,
+        version = version,
+        purgedThrough = purgedThrough,
+        name = list.name.toEntity(),
+        categoryOrder = list.categoryOrder?.toEntity(),
+        items = list.items.mapValues { (id, item) -> item.toEntity(itemStates.getValue(id)) },
     )
 
     /**
-     * Converts a ShoppingListEntity to a ShoppingList.
+     * Converts a ShoppingListEntity to a StoredShoppingList.
      *
      * @receiver ShoppingListEntity The shopping list entity to convert.
-     * @return ShoppingList The converted shopping list.
+     * @return StoredShoppingList The converted stored shopping list.
      */
-    fun ShoppingListEntity.toCore() = ShoppingList(
-        id = id!!.toHexString(),
-        name = name,
-        content = content.map { it.toCore() }
+    fun ShoppingListEntity.toCore() = StoredShoppingList(
+        list = ShoppingList(
+            id = id,
+            name = name.toRequiredCore(),
+            categoryOrder = categoryOrder?.toCore(),
+            items = items.mapValues { (id, item) -> item.toCore(id) },
+        ),
+        version = version,
+        purgedThrough = purgedThrough,
+        itemStates = items.mapValues { (_, item) -> ItemSyncState(item.version, item.changedAt) },
     )
 }

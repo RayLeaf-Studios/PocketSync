@@ -1,0 +1,30 @@
+# MongoDB for running PocketSync and its storage tests locally.
+#
+#   cp .env.example .env      (once, then adjust it)
+#   podman compose up -d      (or: docker compose up -d)
+#   ./gradlew run
+#
+# The credentials come from DB_USER and DB_PASSWORD in .env, the same ones the application uses. Without
+# a .env they default to pocket/pocket. MongoDB creates the root user only on first start, so after
+# changing them run `podman compose down -v` to drop the old data.
+services:
+  mongo:
+    image: docker.io/library/mongo:7
+    container_name: pocketsync-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USER:-pocket}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD:-pocket}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  mongo-data:

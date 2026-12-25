@@ -1,5 +1,6 @@
 package com.rayleaf.pocketsync.adapters.api
 
+import com.rayleaf.pocketsync.plugins.withApiToken
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -9,13 +10,17 @@ import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.seconds
-import com.rayleaf.pocketsync.adapters.api.v1.routing as v1
+import com.rayleaf.pocketsync.adapters.api.v2.routing as v2
 
 fun Application.configureRouting() {
 
     install(ContentNegotiation) {
         json(Json {
             prettyPrint = true
+            // A field this server does not know is skipped, so a newer app can talk to an older server.
+            ignoreUnknownKeys = true
+            // A request may leave out a value that is null, which is what many JSON libraries do by default.
+            explicitNulls = false
         })
     }
 
@@ -32,7 +37,9 @@ fun Application.configureRouting() {
         }
 
         route("/api") {
-            v1()
+            withApiToken {
+                v2()
+            }
         }
     }
 }

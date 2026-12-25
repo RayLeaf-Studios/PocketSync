@@ -1,65 +1,42 @@
 package com.rayleaf.pocketsync.plugins
 
-import com.auth0.jwt.JWT
-import com.auth0.jwt.algorithms.Algorithm
+import com.rayleaf.pocketsync.core.SyncSettings
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
-import io.ktor.server.auth.jwt.*
-import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import org.koin.ktor.ext.get
+import java.security.MessageDigest
 
+private const val API_TOKEN_AUTH = "api-token"
+
+/**
+ * Sets up the optional server-wide access token. It decides who may talk to this server at all; which
+ * list a request may touch is decided by knowing the list's id.
+ */
 fun Application.configureSecurity() {
-    // Please read the jwt property from the config file if you are using EngineMain
-    val jwtAudience = "jwt-audience"
-    val jwtDomain = "https://jwt-provider-domain/"
-    val jwtRealm = "ktor sample app"
-    val jwtSecret = "secret"
-    authentication {
-        jwt {
-            realm = jwtRealm
-            verifier(
-                JWT
-                    .require(Algorithm.HMAC256(jwtSecret))
-                    .withAudience(jwtAudience)
-                    .withIssuer(jwtDomain)
-                    .build()
-            )
-            validate { credential ->
-                if (credential.payload.audience.contains(jwtAudience)) JWTPrincipal(credential.payload) else null
-            }
-        }
-    }
-    authentication {
-        basic(name = "myauth1") {
-            realm = "Ktor Server"
-            validate { credentials ->
-                if (credentials.name == credentials.password) {
-                    UserIdPrincipal(credentials.name)
-                } else {
-                    null
-                }
-            }
-        }
+    val apiToken = get<SyncSettings>().apiToken
 
-        form(name = "myauth2") {
-            userParamName = "user"
-            passwordParamName = "password"
-            challenge {
+    if (apiToken == null) {
+        log.warn("API_TOKEN is not set: anyone who can reach this server can create and sync shopping lists")
+        return
+    }
+
+    val expected = apiToken.toByteArray()
+
+    authentication {
+        bearer(API_TOKEN_AUTH) {
+            realm = "PocketSync"
+            authenticate { credential ->
+                // Compares in constant time, so the response time does not reveal how much of a guess matched.
+                UserIdPrincipal("api").takeIf { MessageDigest.isEqual(credential.token.toByteArray(), expected) }
             }
         }
     }
-    routing {
-        authenticate("myauth1") {
-            get("/protected/route/basic") {
-                val principal = call.principal<UserIdPrincipal>()!!
-                call.respondText("Hello ${principal.name}")
-            }
-        }
-        authenticate("myauth2") {
-            get("/protected/route/form") {
-                val principal = call.principal<UserIdPrincipal>()!!
-                call.respondText("Hello ${principal.name}")
-            }
-        }
-    }
+}
+
+/**
+ * Puts the routes built by [build] behind the access token, if one is configured.
+ */
+fun Route.withApiToken(build: Route.() -> Unit) {
+    if (application.get<SyncSettings>().apiToken == null) build() else authenticate(API_TOKEN_AUTH, build = build)
 }
